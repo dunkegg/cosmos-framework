@@ -1,0 +1,1459 @@
+]633;E;for FILE in cosmos_framework/data/generator/action/datasets/base_dataset.py cosmos_framework/data/generator/action/datasets/action_sft_dataset.py cosmos_framework/configs/base/experiment/action/posttrain_config/action_fd_droid_posttrain.py cosmos_framework/configs/base/experiment/action/posttrain_config/action_fd_r2r_posttrain.py cosmos_framework/scripts/train.py;04e528e2-a507-4925-8acd-ef987ec38320]633;C
+
+========== cosmos_framework/data/generator/action/datasets/base_dataset.py ==========
+
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: OpenMDW-1.1
+
+"""Abstract base class for Action LeRobot datasets."""
+
+from __future__ import annotations
+
+import json
+import random
+from abc import ABC, abstractmethod
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pandas as pd
+import pyarrow.parquet as pq
+import torch
+from torch.utils.data import Dataset
+
+from cosmos_framework.data.generator.action.action_normalization import load_action_stats, normalize_action
+from cosmos_framework.data.generator.action.utils.action_spec import ActionSpec
+from cosmos_framework.data.generator.action.utils.domain_utils import get_domain_id
+from cosmos_framework.data.generator.action.utils.pose_utils import compute_idle_frames
+
+_MODE_CHOICES = ("forward_dynamics", "inverse_dynamics", "wam")
+
+
+class ActionBaseDataset(ABC, Dataset):
+    """Abstract base for Action LeRobot datasets.
+
+    Subclasses must implement the abstract methods listed below.
+    """
+
+    def __init__(
+        self,
+        root: str,
+        domain_name: str,
+        fps: float,
+        chunk_length: int,
+        mode: str,
+        pose_convention: str,
+        tolerance_s: float,
+        viewpoint: str,
+        action_normalization: str | None = "quantile",
+        sample_stride: int = 1,
+    ) -> None:
+        super().__init__()
+        if pose_convention != "backward_framewise":
+            raise NotImplementedError(f"{type(self).__name__} only supports backward_framewise pose deltas.")
+
+        self._fps = float(fps)
+        self._dt = 1.0 / self._fps
+        self._chunk_length = int(chunk_length)
+        self._sample_stride = int(sample_stride)
+        if self._sample_stride < 1:
+            raise ValueError(f"sample_stride must be >= 1, got {self._sample_stride}")
+        self._mode = mode
+        self._pose_convention = pose_convention
+        self._tolerance_s = float(tolerance_s)
+        self._viewpoint = viewpoint
+        self._domain_name = domain_name
+        self._domain_id = get_domain_id(domain_name)
+        self._action_normalization = action_normalization
+        self._norm_stats: dict[str, torch.Tensor] | None = None
+
+        self._root = Path(root)
+        self._info = json.loads((self._root / "meta" / "info.json").read_text())
+        self._episodes = {
+            int(row["episode_index"]): row
+            for path in sorted((self._root / "meta" / "episodes").glob("chunk-*/file-*.parquet"))
+            for row in pq.read_table(path).to_pylist()
+        }
+        tasks_df = pd.read_parquet(self._root / "meta" / "tasks.parquet")
+        # LeRobot v2.x stores task text in a "task" column; v3.0 stores it as the
+        # (unnamed) DataFrame index and keeps only "task_index" as a column.
+        task_texts = tasks_df["task"] if "task" in tasks_df.columns else tasks_df.index
+        self._tasks = {int(task_index): str(task) for task, task_index in zip(task_texts, tasks_df["task_index"])}
+        # ``self._rows`` (the flat, index-sorted list of every frame dict) is built
+        # lazily on first access — see the ``_rows`` property. Materializing all
+        # ~18M frames as Python dicts plus a full sort costs ~13 min and tens of GB;
+        # subclasses that build their own compact index (e.g. DROIDLeRobotDataset)
+        # never touch it, so they must not pay for it at construction.
+        self._rows_cache: list[dict[str, Any]] | None = None
+
+    @property
+    def fps(self) -> float:
+        return self._fps
+
+    @property
+    def chunk_length(self) -> int:
+        return self._chunk_length
+
+    @property
+    def mode(self) -> str:
+        return self._mode
+
+    @mode.setter
+    def mode(self, value: str) -> None:
+        self._mode = value
+
+    @property
+    def domain_name(self) -> str:
+        return self._domain_name
+
+    @property
+    def viewpoint(self) -> str:
+        return self._viewpoint
+
+    @property
+    def domain_id(self) -> int:
+        return self._domain_id
+
+    @property
+    def action_normalization(self) -> str:
+        return self._action_normalization
+
+    @property
+    @abstractmethod
+    def action_dim(self) -> int: ...
+
+    @abstractmethod
+    def _action_spec(self) -> ActionSpec: ...
+
+    @property
+    def action_names(self) -> list[str]:
+        return self._action_spec().names
+
+    @classmethod
+    @abstractmethod
+    def _stats_path(cls) -> Path:
+        """Return the path to the stats JSON file for this dataset."""
+        ...
+
+    @classmethod
+    def load_action_stats(cls) -> dict[str, torch.Tensor]:
+        """Return action normalization stats for this dataset as torch tensors."""
+        return {
+            key: torch.from_numpy(value).float() for key, value in load_action_stats(str(cls._stats_path())).items()
+        }
+
+    @abstractmethod
+    def __getitem__(self, idx: int) -> dict[str, Any]: ...
+
+    def _compute_idle_frames(self, action: torch.Tensor) -> int:
+        return compute_idle_frames(
+            action,
+            self._action_spec(),
+            eps_t=5e-3 / self._fps,
+            eps_r=np.deg2rad(1.5) / self._fps,
+            eps_g=1e-2,
+            joint_threshold=5e-3 / self._fps,
+            min_streak=3,
+        )
+
+    def _choose_mode(self) -> str:
+        if self._mode == "joint":
+            return random.choice(_MODE_CHOICES)
+        return self._mode
+
+    def _video_path(self, episode: dict[str, Any], video_key: str) -> Path:
+        chunk_idx = int(
+            episode.get(
+                f"videos/{video_key}/chunk_index",
+                episode.get(f"videos/{video_key}/episode_chunk", episode.get("data/chunk_index", 0)),
+            )
+        )
+        file_idx = int(
+            episode.get(
+                f"videos/{video_key}/file_index",
+                episode.get(f"videos/{video_key}/episode_file", episode.get("data/file_index", 0)),
+            )
+        )
+        rel = self._info["video_path"].format(
+            video_key=video_key,
+            chunk_index=chunk_idx,
+            file_index=file_idx,
+            episode_chunk=chunk_idx,
+            episode_file=file_idx,
+        )
+        return self._root / rel
+
+    def _load_norm_stats(self) -> dict[str, torch.Tensor]:
+        if self._norm_stats is None:
+            self._norm_stats = self.load_action_stats()
+        return self._norm_stats
+
+    def _build_result(
+        self,
+        *,
+        mode: str,
+        video: torch.Tensor,
+        action: torch.Tensor,
+        ai_caption: str,
+        **extras: Any,
+    ) -> dict[str, Any]:
+        idle_frames = self._compute_idle_frames(action)
+        # action_normalization=None -> use raw actions (no normalization), e.g. joint_pos.
+        if self.action_normalization is None:
+            normalized_action = action
+        else:
+            normalized_action = normalize_action(action, self.action_normalization, self._load_norm_stats())
+        formatted_video = (video * 255.0).clamp(0.0, 255.0).to(torch.uint8).permute(1, 0, 2, 3)
+        return {
+            "ai_caption": ai_caption,
+            "video": formatted_video,
+            "action": normalized_action,
+            "conditioning_fps": torch.tensor(self._fps, dtype=torch.long),
+            "mode": mode,
+            "domain_id": torch.tensor(self._domain_id, dtype=torch.long),
+            "viewpoint": self._viewpoint,
+            "idle_frames": torch.tensor(idle_frames, dtype=torch.long),
+            **extras,
+        }
+
+    @property
+    def _rows(self) -> list[dict[str, Any]]:
+        """Flat, index-sorted list of every frame dict, built lazily on first access.
+
+        Only datasets that don't build their own compact index (bridge / agibot /
+        robomind) touch this; for them it materializes once and caches. Datasets with
+        a bespoke index (e.g. DROIDLeRobotDataset) never read it, so they skip the
+        ~13 min / tens-of-GB construction entirely.
+        """
+        if self._rows_cache is None:
+            self._rows_cache = sorted(
+                (
+                    row
+                    for path in sorted((self._root / "data").glob("chunk-*/file-*.parquet"))
+                    for row in pq.read_table(path).to_pylist()
+                ),
+                key=lambda row: int(row["index"]),
+            )
+        return self._rows_cache
+
+    def __len__(self) -> int:
+        return max(0, (len(self._rows) - self._chunk_length + self._sample_stride - 1) // self._sample_stride)
+
+
+========== cosmos_framework/data/generator/action/datasets/action_sft_dataset.py ==========
+
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: OpenMDW-1.1
+
+"""Map-style action SFT dataset: ``DROIDLeRobotDataset`` → ``ActionTransformPipeline``.
+
+The base ``DROIDLeRobotDataset.__getitem__`` returns the raw sample
+(``video``/``action``/``ai_caption``/``viewpoint``/``mode``/``domain_id``/
+``idle_frames``). The model expects each sample to be passed through
+``ActionTransformPipeline`` (spatial resize/pad, text tokenization, action
+padding to ``max_action_dim``, and ``sequence_plan`` construction). This thin
+wrapper composes the two so the experiment can hand a single map-style dataset
+to ``RankPartitionedDataLoader`` (mirroring how the vision recipe uses
+``get_sft_dataset``).
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from torch.utils.data import Dataset, IterableDataset, get_worker_info
+
+from cosmos_framework.data.generator.action.datasets.droid_lerobot_dataset import DROIDLeRobotDataset
+from cosmos_framework.data.generator.action.datasets.droid_merged_lerobot_dataset import DROIDMergedLeRobotDataset
+from cosmos_framework.data.generator.action.datasets.libero_lerobot_dataset import LIBEROLeRobotDataset
+from cosmos_framework.data.generator.action.datasets.r2r_lerobot_dataset import R2RLeRobotDataset
+
+from cosmos_framework.data.generator.action.datasets.robocasa_lerobot_dataset import (
+    DEFAULT_ALL_ATOMIC_TASKS,
+    RoboCasaLeRobotDataset,
+)
+from cosmos_framework.data.generator.action.utils.transforms import ActionTransformPipeline
+
+
+class ActionSFTDataset(Dataset):
+    """Wraps a map-style action dataset and applies ``ActionTransformPipeline`` per sample."""
+
+    def __init__(self, dataset: Dataset, transform: ActionTransformPipeline, resolution: str | int | None):
+        super().__init__()
+        self._dataset = dataset
+        self._transform = transform
+        self._resolution = resolution
+
+    def __len__(self) -> int:
+        return len(self._dataset)
+
+    def __getitem__(self, idx: int) -> dict[str, Any]:
+        return self._transform(self._dataset[idx], self._resolution)
+
+    def get_shuffle_blocks(self):
+        """Delegate to the inner DROIDLeRobotDataset (per-episode/segment flat-index blocks)."""
+        return self._dataset.get_shuffle_blocks()
+
+
+class ActionIterableShuffleDataset(IterableDataset):
+    """Streaming view of a map-style ``ActionSFTDataset``.
+
+    Each ``(rank, worker)`` is assigned a DISJOINT subset of episodes (sharded over
+    ``shard_world_size * num_workers``), shuffles its episode ORDER, and streams the
+    windows WITHIN each episode sequentially -> within-rank batch diversity (the N
+    workers of a rank stream N different episodes) AND cross-rank diversity, while
+    keeping reads sequential (I/O locality + COW; no RandomSampler random-access OOM).
+    Re-shuffles each epoch and streams indefinitely (the trainer stops at ``max_iter``).
+
+    ``shard_world_size`` / ``shard_rank`` are set by ``RankPartitionedDataLoader``.
+    """
+
+    def __init__(self, dataset: "ActionSFTDataset", seed: int = 42):
+        super().__init__()
+        self._dataset = dataset
+        self._seed = int(seed)
+        self.shard_world_size = 1
+        self.shard_rank = 0
+
+    def __len__(self) -> int:  # informational only; iteration is infinite
+        return len(self._dataset)
+
+    def __iter__(self):
+        import torch
+
+        blocks = self._dataset.get_shuffle_blocks()
+        wi = get_worker_info()
+        wid = wi.id if wi is not None else 0
+        nw = wi.num_workers if wi is not None else 1
+        global_shard = int(self.shard_rank) * nw + wid
+        total_shards = max(1, int(self.shard_world_size) * nw)
+        epoch = 0
+        while True:
+            g = torch.Generator()
+            g.manual_seed(self._seed + epoch)  # same permutation across all (rank,worker) -> disjoint shard
+            order = torch.randperm(len(blocks), generator=g).tolist()
+            for b in order[global_shard::total_shards]:
+                start, length = blocks[b]
+                for idx in range(start, start + length):
+                    yield self._dataset[idx]
+            epoch += 1
+
+
+def get_action_droid_sft_dataset(
+    *,
+    root: str,
+    fps: float = 15.0,
+    chunk_length: int = 32,
+    action_space: str = "joint_pos",
+    mode: str = "wam",
+    use_state: bool = True,
+    action_normalization: str | None = None,
+    viewpoint: str = "concat_view",
+    use_image_augmentation: bool = False,
+    jitter_after_compose: bool = False,
+    use_filter_dict: bool = False,
+    filter_dict_path: str | None = None,
+    resolution: str | int = "256",
+    max_action_dim: int = 64,
+    tokenizer_config: dict | None = None,
+    cfg_dropout_rate: float = 0.1,
+    append_viewpoint_info: bool = True,
+    append_duration_fps_timestamps: bool = True,
+    append_resolution_info: bool = True,
+    append_idle_frames: bool = False,
+    format_prompt_as_json: bool = False,
+    iterable_shuffle: bool = False,
+    episode_shuffle_seed: int = 42,
+    use_success_only: bool = True,
+) -> Dataset:
+    """Build the DROID action SFT dataset: ``action_space='joint_pos'`` (8D) +
+    ``use_state`` (raw/un-normalized), concat_view, chunk_length 32.
+
+    Reads ``root`` (a merged/versioned DROID LeRobot root) as a single flat
+    dataset; ``use_success_only=True`` filters to the ``success/`` split."""
+    shard_kwargs = dict(
+        fps=fps,
+        chunk_length=chunk_length,
+        viewpoint=viewpoint,
+        action_space=action_space,
+        mode=mode,
+        use_state=use_state,
+        action_normalization=action_normalization,
+        use_image_augmentation=use_image_augmentation,  # i4: bundles random-crop+resize+ColorJitter
+        jitter_after_compose=jitter_after_compose,
+        use_filter_dict=use_filter_dict,
+        filter_dict_path=filter_dict_path,
+        use_success_only=use_success_only,
+    )
+    dataset: Dataset = DROIDLeRobotDataset(root=root, **shard_kwargs)
+    transform = ActionTransformPipeline(
+        tokenizer_config=tokenizer_config,
+        cfg_dropout_rate=cfg_dropout_rate,
+        max_action_dim=max_action_dim,
+        append_viewpoint_info=append_viewpoint_info,
+        append_duration_fps_timestamps=append_duration_fps_timestamps,
+        append_resolution_info=append_resolution_info,
+        append_idle_frames=append_idle_frames,
+        format_prompt_as_json=format_prompt_as_json,
+    )
+    sft = ActionSFTDataset(dataset, transform, resolution)
+    if iterable_shuffle:
+        return ActionIterableShuffleDataset(sft, seed=episode_shuffle_seed)
+    return sft
+
+
+def get_action_droid_merged_lerobot_sft_dataset(
+    *,
+    root: str,
+    fps: float = 15.0,
+    chunk_length: int = 16,
+    action_space: str = "ee_pose",
+    mode: str = "forward_dynamics",
+    use_state: bool = False,
+    action_normalization: str | None = None,
+    viewpoint: str = "concat_view",
+    split: str = "train",
+    use_success_only: bool = False,
+    use_image_augmentation: bool = False,
+    jitter_after_compose: bool = False,
+    use_filter_dict: bool = False,
+    filter_dict_path: str | None = None,
+    resolution: str | int = "480",
+    max_action_dim: int = 64,
+    tokenizer_config: dict | None = None,
+    cfg_dropout_rate: float = 0.1,
+    append_viewpoint_info: bool = True,
+    append_duration_fps_timestamps: bool = True,
+    append_resolution_info: bool = True,
+    append_idle_frames: bool = True,
+    idle_frames_dropout: float = 0.05,
+    format_prompt_as_json: bool = True,
+    iterable_shuffle: bool = False,
+    episode_shuffle_seed: int = 42,
+) -> Dataset:
+    """Build the DROID-Merged LeRobot SFT dataset for action FD recipes."""
+    dataset = DROIDMergedLeRobotDataset(
+        root=root,
+        fps=fps,
+        chunk_length=chunk_length,
+        viewpoint=viewpoint,
+        action_space=action_space,
+        mode=mode,
+        use_state=use_state,
+        action_normalization=action_normalization,
+        use_image_augmentation=use_image_augmentation,
+        jitter_after_compose=jitter_after_compose,
+        use_filter_dict=use_filter_dict,
+        filter_dict_path=filter_dict_path,
+        split=split,
+        use_success_only=use_success_only,
+    )
+    transform = ActionTransformPipeline(
+        tokenizer_config=tokenizer_config,
+        cfg_dropout_rate=cfg_dropout_rate,
+        max_action_dim=max_action_dim,
+        append_viewpoint_info=append_viewpoint_info,
+        append_duration_fps_timestamps=append_duration_fps_timestamps,
+        append_resolution_info=append_resolution_info,
+        append_idle_frames=append_idle_frames,
+        idle_frames_dropout=idle_frames_dropout,
+        format_prompt_as_json=format_prompt_as_json,
+    )
+    sft = ActionSFTDataset(dataset, transform, resolution)
+    if iterable_shuffle:
+        return ActionIterableShuffleDataset(sft, seed=episode_shuffle_seed)
+    return sft
+
+
+def get_action_robocasa_sft_dataset(
+    *,
+    root: str,
+    fps: float = 20.0,
+    chunk_length: int = 16,
+    mode: str = "wam",
+    viewpoint: str = "concat_view",
+    camera_set: str = "wrist_lr",
+    task_names: tuple[str, ...] | list[str] = DEFAULT_ALL_ATOMIC_TASKS,
+    use_state: bool = False,
+    use_base_action: bool = False,
+    base_encoding: str = "ego",
+    action_normalization: str | None = None,
+    split: str = "train",
+    split_val_ratio: float = 0.01,
+    split_seed: int = 42,
+    resolution: str | int = "256",
+    max_action_dim: int = 64,
+    tokenizer_config: dict | None = None,
+    cfg_dropout_rate: float = 0.1,
+    append_viewpoint_info: bool = True,
+    append_duration_fps_timestamps: bool = True,
+    append_resolution_info: bool = True,
+    append_idle_frames: bool = True,
+    format_prompt_as_json: bool = False,
+    iterable_shuffle: bool = False,
+    episode_shuffle_seed: int = 42,
+) -> Dataset:
+    """Build the RoboCasa fixed-base action-policy SFT dataset.
+
+    Feeds ``RoboCasaLeRobotDataset`` (10D ``[pos, rot6d, gripper]`` end-effector
+    deltas, concat_view wrist + two third-person cams) through
+    ``ActionTransformPipeline``. ``root`` is the RoboCasa atomic dir
+    (``.../target/atomic``); each task in ``task_names`` is discovered as
+    ``<root>/<task>/*/lerobot`` and registered as a separate LeRobot shard.
+    Defaults to ``action_normalization=None`` (like DROID); pass ``quantile_rot``
+    with a bundled stats file to normalize.
+
+    ``use_base_action=True`` widens the contract so the mobile base is representable
+    (required for the full 18-task ``DEFAULT_ALL_ATOMIC_TASKS`` set, which includes
+    NavigateKitchen); leave it False for the 10D fixed-base recipe. ``base_encoding``
+    then selects the base representation:
+
+    * ``"ego"`` (default, 20D) --
+      ``[base_pos(3), base_rot6d(6), control_mode(1), eef_pos(3), eef_rot6d(6), gripper(1)]``
+    * ``"raw"`` (15D) --
+      ``[base_motion(4), control_mode(1), eef_pos(3), eef_rot6d(6), gripper(1)]``
+
+    ``"raw"`` regresses RoboCasa's native normalised velocity command, so replay is an
+    identity round-trip and the base channels share the arm's scale; ``"ego"`` is retained
+    as the default so existing configs and checkpoints reproduce unchanged.
+    """
+    dataset: Dataset = RoboCasaLeRobotDataset(
+        root=root,
+        fps=fps,
+        chunk_length=chunk_length,
+        mode=mode,
+        viewpoint=viewpoint,
+        camera_set=camera_set,
+        task_names=task_names,
+        use_state=use_state,
+        use_base_action=use_base_action,
+        base_encoding=base_encoding,
+        action_normalization=action_normalization,
+        split=split,
+        split_val_ratio=split_val_ratio,
+        split_seed=split_seed,
+    )
+    transform = ActionTransformPipeline(
+        tokenizer_config=tokenizer_config,
+        cfg_dropout_rate=cfg_dropout_rate,
+        max_action_dim=max_action_dim,
+        append_viewpoint_info=append_viewpoint_info,
+        append_duration_fps_timestamps=append_duration_fps_timestamps,
+        append_resolution_info=append_resolution_info,
+        append_idle_frames=append_idle_frames,
+        format_prompt_as_json=format_prompt_as_json,
+    )
+    sft = ActionSFTDataset(dataset, transform, resolution)
+    if iterable_shuffle:
+        return ActionIterableShuffleDataset(sft, seed=episode_shuffle_seed)
+    return sft
+
+def get_action_libero_sft_dataset(
+    *,
+    root: str,
+    fps: float = 20.0,
+    chunk_length: int = 16,
+    image_size: int = 256,
+    mode: str = "wam",
+    camera_mode: str = "concat_view",
+    action_space: str = "frame_wise_relative",
+    rotation_space: str = "6d",
+    pose_coordinate_frame: str = "native",
+    action_normalization: str | None = "quantile_rot",
+    action_stats_path: str | None = None,
+    split: str = "train",
+    val_ratio: float = 0.01,
+    seed: int = 0,
+    resolution: str | int | None = None,
+    max_action_dim: int = 64,
+    tokenizer_config: dict | None = None,
+    cfg_dropout_rate: float = 0.1,
+    append_viewpoint_info: bool = True,
+    append_duration_fps_timestamps: bool = True,
+    append_resolution_info: bool = True,
+    append_idle_frames: bool = True,
+    format_prompt_as_json: bool = False,
+    iterable_shuffle: bool = False,
+    episode_shuffle_seed: int = 42,
+) -> Dataset:
+    """Build the LIBERO action-policy SFT dataset (GA reproduction defaults).
+
+    Feeds ``LIBEROLeRobotDataset`` (frame-wise-relative rot6d actions,
+    ``quantile_rot``-normalized, concat_view third-person + wrist at 256x256 each
+    → 256x512) through ``ActionTransformPipeline``. ``root`` is a LOCAL LeRobot dir
+    (read parquet + video directly); pre-sync the HF dataset once, e.g.
+    ``hf download lerobot/libero_10 --repo-type dataset --local-dir <root>``. Point
+    ``root`` at libero_10 alone. The
+    dataset is FPS-agnostic (decodes at real frame timestamps); ``fps`` is metadata
+    for ``conditioning_fps`` / prompt duration.
+    """
+    dataset = LIBEROLeRobotDataset(
+        root=root,
+        image_size=image_size,
+        chunk_length=chunk_length,
+        fps=fps,
+        mode=mode,
+        split=split,
+        val_ratio=val_ratio,
+        seed=seed,
+        camera_mode=camera_mode,
+        action_space=action_space,
+        rotation_space=rotation_space,
+        pose_coordinate_frame=pose_coordinate_frame,
+        action_normalization=action_normalization,
+        action_stats_path=action_stats_path,
+    )
+    transform = ActionTransformPipeline(
+        tokenizer_config=tokenizer_config,
+        cfg_dropout_rate=cfg_dropout_rate,
+        max_action_dim=max_action_dim,
+        append_viewpoint_info=append_viewpoint_info,
+        append_duration_fps_timestamps=append_duration_fps_timestamps,
+        append_resolution_info=append_resolution_info,
+        append_idle_frames=append_idle_frames,
+        format_prompt_as_json=format_prompt_as_json,
+    )
+    sft = ActionSFTDataset(dataset, transform, resolution)
+    if iterable_shuffle:
+        return ActionIterableShuffleDataset(sft, seed=episode_shuffle_seed)
+    return sft
+
+
+def get_action_r2r_lerobot_sft_dataset(
+    *,
+    root: str,
+    fps: float = 10.0,
+    chunk_length: int = 60,
+    mode: str = "forward_dynamics",
+    action_normalization: str | None = None,
+    viewpoint: str = "ego_view",
+    split: str = "train",
+    use_image_augmentation: bool = False,
+    resolution: str | int = "480",
+    max_action_dim: int = 64,
+    tokenizer_config: dict | None = None,
+    cfg_dropout_rate: float = 0.1,
+    append_viewpoint_info: bool = True,
+    append_duration_fps_timestamps: bool = True,
+    append_resolution_info: bool = True,
+    append_idle_frames: bool = False,
+    idle_frames_dropout: float = 0.05,
+    format_prompt_as_json: bool = True,
+    iterable_shuffle: bool = False,
+    episode_shuffle_seed: int = 42,
+) -> Dataset:
+    """Build the R2R indoor-navigation forward-dynamics SFT dataset."""
+
+    dataset = R2RLeRobotDataset(
+        root=root,
+        fps=fps,
+        chunk_length=chunk_length,
+        split=split,
+        mode=mode,
+        viewpoint=viewpoint,
+        action_normalization=action_normalization,
+        use_image_augmentation=use_image_augmentation,
+    )
+
+    transform = ActionTransformPipeline(
+        tokenizer_config=tokenizer_config,
+        cfg_dropout_rate=cfg_dropout_rate,
+        max_action_dim=max_action_dim,
+        append_viewpoint_info=append_viewpoint_info,
+        append_duration_fps_timestamps=append_duration_fps_timestamps,
+        append_resolution_info=append_resolution_info,
+        append_idle_frames=append_idle_frames,
+        idle_frames_dropout=idle_frames_dropout,
+        format_prompt_as_json=format_prompt_as_json,
+    )
+
+    sft = ActionSFTDataset(dataset, transform, resolution)
+
+    if iterable_shuffle:
+        return ActionIterableShuffleDataset(sft, seed=episode_shuffle_seed)
+
+    return sft
+
+========== cosmos_framework/configs/base/experiment/action/posttrain_config/action_fd_droid_posttrain.py ==========
+
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: OpenMDW-1.1
+
+"""``action_fd_droid_posttrain`` — DROID+LeRobot forward-dynamics post-training."""
+
+import copy
+
+from hydra.core.config_store import ConfigStore
+
+from cosmos_framework.utils.lazy_config import LazyCall as L
+from cosmos_framework.utils.lazy_config import LazyDict
+
+from cosmos_framework.configs.base.experiment.sft.models.nano_model_config import NANO_MODEL_CONFIG
+from cosmos_framework.data.generator.action.datasets.action_sft_dataset import get_action_droid_merged_lerobot_sft_dataset
+from cosmos_framework.data.generator.joint_dataloader import PackingDataLoader, RankPartitionedDataLoader
+
+cs = ConfigStore.instance()
+
+
+def _make_model_config() -> dict:
+    cfg = copy.deepcopy(NANO_MODEL_CONFIG)
+
+    cfg["sound_gen"] = False
+    cfg["sound_dim"] = 64
+    cfg["sound_latent_fps"] = 25
+    cfg["max_num_tokens_after_packing"] = 74000
+    cfg["resolution"] = "720"
+    cfg["activation_checkpointing"]["mode"] = "selective"
+
+    cfg["tokenizer"]["encode_exact_durations"] = [17]
+
+    cfg["diffusion_expert_config"].update(
+        base_fps=24,
+        enable_fps_modulation=True,
+        load_weights_from_pretrained=False,
+        patch_spatial=2,
+        unified_3d_mrope_temporal_modality_margin=15000,
+        unified_3d_mrope_reset_spatial_ids=True,
+    )
+    cfg["rectified_flow_training_config"].update(
+        image_loss_scale=None,
+        loss_scale=10.0,
+        shift={"256": 3, "480": 5, "720": 10},
+        sound_loss_scale=2.0,
+        train_time_video_distribution="waver",
+        train_time_weight="uniform",
+        use_discrete_rf=False,
+    )
+    return cfg
+
+
+action_fd_droid_posttrain = LazyDict(
+    dict(
+        defaults=[
+            {"override /data_train": None},
+            {"override /data_val": None},
+            {"override /model": "mot_fsdp"},
+            {"override /optimizer": "fusedadamw"},
+            {"override /scheduler": "lambdalinear"},
+            {"override /tokenizer": "wan2pt2_tokenizer"},
+            {"override /sound_tokenizer": None},
+            {"override /vlm_config": None},
+            {"override /checkpoint": "gcp"},
+            {"override /callbacks": ["basic", "optimization", "job_monitor", "training_stats"]},
+            {"override /ema": "power"},
+            {"override /ckpt_type": "dcp"},
+            "_self_",
+        ],
+        job=dict(
+            project="cosmos3_action_fd",
+            group="action_sft",
+            name="${now:%Y-%m-%d_%H-%M-%S}_action_fd_droid_posttrain",
+            wandb_mode="disabled",
+        ),
+        model=dict(
+            config=_make_model_config(),
+        ),
+        optimizer=dict(
+            betas=[0.9, 0.99],
+            eps=1.0e-08,
+            fused=True,
+            keys_to_select=[
+                "moe_gen",
+                "time_embedder",
+                "vae2llm",
+                "llm2vae",
+                "action2llm",
+                "llm2action",
+                "action_modality_embed",
+            ],
+            lr=1.0e-04,
+            lr_multipliers={
+                "action2llm": 5.0,
+                "llm2action": 5.0,
+                "action_modality_embed": 5.0,
+            },
+            optimizer_type="FusedAdam",
+            weight_decay=0.05,
+        ),
+        scheduler=dict(
+            cycle_lengths=[20000],
+            f_max=[0.4],
+            f_min=[0.0],
+            f_start=[0.0],
+            lr_scheduler_type="LambdaLinear",
+            verbosity_interval=0,
+            warm_up_steps=[0],
+        ),
+        trainer=dict(
+            distributed_parallelism="fsdp",
+            grad_accum_iter=1,
+            logging_iter=50,
+            max_iter=20000,
+            max_val_iter=None,
+            run_validation=False,
+            run_validation_on_start=False,
+            save_zero_checkpoint=False,
+            seed=42,
+            timeout_period=999999999,
+            validation_iter=100,
+            compile_config=dict(recompile_limit=100, use_duck_shape=False),
+            cudnn=dict(benchmark=True, deterministic=False),
+            ddp=dict(broadcast_buffers=True, find_unused_parameters=False, static_graph=True),
+            grad_scaler_args=dict(enabled=False),
+            straggler_detection=dict(enabled=True, report_freq=50),
+            callbacks=dict(
+                dataloader_speed=dict(every_n=100, save_s3=False, step_size=1),
+                device_monitor=dict(every_n=200, log_memory_detail=True, save_s3=False, step_size=1),
+                grad_clip=dict(clip_norm=1.0, force_finite=True),
+                heart_beat=dict(every_n=200, save_s3=False, step_size=1, update_interval_in_minute=20),
+                iter_speed=dict(every_n=50, hit_thres=50, save_s3=False, save_s3_every_log_n=500),
+                low_precision=dict(update_iter=1),
+                manual_gc=dict(every_n=200, gc_level=1, warm_up=1),
+                norm_monitor=dict(every_n=100),
+                param_count=dict(save_s3=False),
+                sigma_loss_analysis=dict(every_n=500, every_n_viz=500, save_s3=False),
+                skip_nan_step=dict(max_consecutive_nan=100),
+                training_stats=dict(log_freq=100),
+                compile_tokenizer=dict(enabled=True, warmup_resolutions=["480"]),
+            ),
+        ),
+        checkpoint=dict(
+            dcp_async_mode_enabled=False,
+            enable_gcs_patch_in_boto3=True,
+            keys_not_to_resume=[],
+            # Skip net_ema. (EMA warm-starts from net, see dcp.py)
+            keys_to_skip_loading=[
+                "net_ema.",
+            ],
+            load_ema_to_reg=False,
+            load_from_object_store=dict(bucket="", credentials="", enabled=False),
+            save_to_object_store=dict(bucket="", credentials="", enabled=False),
+            load_path="???",  # Cosmos3-Nano DCP dir; supply via TOML/env
+            load_training_state=False,
+            only_load_scheduler_state=False,
+            save_iter=250,
+            strict_resume=True,
+            verbose=True,
+        ),
+        dataloader_train=L(PackingDataLoader)(
+            audio_sample_rate=48000,
+            dataset_name="action_droid",
+            max_samples_per_batch=None,
+            max_sequence_length="${model.config.max_num_tokens_after_packing}",
+            patch_spatial="${model.config.diffusion_expert_config.patch_spatial}",
+            sound_latent_fps="${model.config.sound_latent_fps}",
+            tokenizer_spatial_compression_factor="${model.config.tokenizer.spatial_compression_factor}",
+            tokenizer_temporal_compression_factor="${model.config.tokenizer.temporal_compression_factor}",
+            dataloader=L(RankPartitionedDataLoader)(
+                batch_size=1,
+                in_order=False,
+                num_workers=3,
+                persistent_workers=True,
+                pin_memory=True,
+                prefetch_factor=2,
+                sampler=None,
+                datasets=dict(
+                    droid=dict(
+                        ratio=1,
+                        dataset=L(get_action_droid_merged_lerobot_sft_dataset)(
+                            root="${oc.env:DATASET_PATH}",
+                            fps=15.0,
+                            chunk_length=16,
+                            action_space="ee_pose",
+                            mode="forward_dynamics",
+                            use_state=False,
+                            use_success_only=False,
+                            split="train",
+                            iterable_shuffle=True,
+                            episode_shuffle_seed=42,
+                            use_image_augmentation=False,
+                            use_filter_dict=False,
+                            filter_dict_path=None,
+                            action_normalization=None,
+                            viewpoint="concat_view",
+                            resolution="480",
+                            max_action_dim="${model.config.max_action_dim}",
+                            cfg_dropout_rate=0.1,
+                            tokenizer_config="${model.config.vlm_config.tokenizer}",
+                            append_idle_frames=True,
+                            idle_frames_dropout=0.05,
+                            format_prompt_as_json=True,
+                        ),
+                    ),
+                ),
+            ),
+        ),
+        dataloader_val=None,
+        upload_reproducible_setup=False,
+    ),
+    flags={"allow_objects": True},
+)
+
+
+cs.store(
+    group="experiment",
+    package="_global_",
+    name="action_fd_droid_posttrain",
+    node=action_fd_droid_posttrain,
+)
+
+
+========== cosmos_framework/configs/base/experiment/action/posttrain_config/action_fd_r2r_posttrain.py ==========
+
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: OpenMDW-1.1
+
+"""``action_fd_r2r_posttrain`` — R2R navigation forward-dynamics post-training."""
+
+import copy
+
+from hydra.core.config_store import ConfigStore
+
+from cosmos_framework.utils.lazy_config import LazyCall as L
+from cosmos_framework.utils.lazy_config import LazyDict
+
+from cosmos_framework.configs.base.experiment.sft.models.nano_model_config import NANO_MODEL_CONFIG
+from cosmos_framework.data.generator.action.datasets.action_sft_dataset import get_action_r2r_lerobot_sft_dataset
+from cosmos_framework.data.generator.joint_dataloader import PackingDataLoader, RankPartitionedDataLoader
+
+cs = ConfigStore.instance()
+
+
+def _make_model_config() -> dict:
+    cfg = copy.deepcopy(NANO_MODEL_CONFIG)
+
+    cfg["sound_gen"] = False
+    cfg["sound_dim"] = 64
+    cfg["sound_latent_fps"] = 25
+    cfg["max_num_tokens_after_packing"] = -1
+    cfg["resolution"] = "480"
+    cfg["activation_checkpointing"]["mode"] = "selective"
+
+    cfg["tokenizer"]["encode_exact_durations"] = [61]
+
+    cfg["diffusion_expert_config"].update(
+        base_fps=24,
+        enable_fps_modulation=True,
+        load_weights_from_pretrained=False,
+        patch_spatial=2,
+        unified_3d_mrope_temporal_modality_margin=15000,
+        unified_3d_mrope_reset_spatial_ids=True,
+    )
+    cfg["rectified_flow_training_config"].update(
+        image_loss_scale=None,
+        loss_scale=10.0,
+        shift={"256": 3, "480": 5, "720": 10},
+        sound_loss_scale=2.0,
+        train_time_video_distribution="waver",
+        train_time_weight="uniform",
+        use_discrete_rf=False,
+    )
+    cfg["vlm_config"]["tokenizer"]["pretrained_model_name"] = \
+        "/mnt/nas/hf_cache/hub/models--Qwen--Qwen3-VL-8B-Instruct/snapshots/0c351dd01ed87e9c1b53cbc748cba10e6187ff3b"
+    
+    return cfg
+
+
+action_fd_r2r_posttrain = LazyDict(
+    dict(
+        defaults=[
+            {"override /data_train": None},
+            {"override /data_val": None},
+            {"override /model": "mot_fsdp"},
+            {"override /optimizer": "fusedadamw"},
+            {"override /scheduler": "lambdalinear"},
+            {"override /tokenizer": "wan2pt2_tokenizer"},
+            {"override /sound_tokenizer": None},
+            {"override /vlm_config": None},
+            {"override /checkpoint": "gcp"},
+            {"override /callbacks": ["basic", "optimization", "job_monitor", "training_stats"]},
+            {"override /ema": "power"},
+            {"override /ckpt_type": "dcp"},
+            "_self_",
+        ],
+        job=dict(
+            project="cosmos3_action_fd",
+            group="action_sft",
+            name="${now:%Y-%m-%d_%H-%M-%S}_action_fd_r2r_posttrain",
+            wandb_mode="disabled",
+        ),
+        model=dict(
+            config=_make_model_config(),
+        ),
+        optimizer=dict(
+            betas=[0.9, 0.99],
+            eps=1.0e-08,
+            fused=True,
+            keys_to_select=[
+                # "moe_gen",
+                # "time_embedder",
+                # "vae2llm",
+                # "llm2vae",
+                "action2llm",
+                "llm2action",
+                "action_modality_embed",
+            ],
+            lr=1.0e-04,
+            lr_multipliers={
+                "action2llm": 5.0,
+                "llm2action": 5.0,
+                "action_modality_embed": 5.0,
+            },
+            optimizer_type="FusedAdam",
+            # optimizer_type="AdamW",
+            weight_decay=0.05,
+        ),
+        scheduler=dict(
+            cycle_lengths=[20000],
+            f_max=[0.4],
+            f_min=[0.0],
+            f_start=[0.0],
+            lr_scheduler_type="LambdaLinear",
+            verbosity_interval=0,
+            warm_up_steps=[0],
+        ),
+        trainer=dict(
+            distributed_parallelism="fsdp",
+            grad_accum_iter=1,
+            logging_iter=50,
+            max_iter=20000,
+            max_val_iter=None,
+            run_validation=False,
+            run_validation_on_start=False,
+            save_zero_checkpoint=False,
+            seed=42,
+            timeout_period=999999999,
+            validation_iter=100,
+            compile_config=dict(recompile_limit=100, use_duck_shape=False),
+            cudnn=dict(benchmark=True, deterministic=False),
+            ddp=dict(broadcast_buffers=True, find_unused_parameters=False, static_graph=True),
+            grad_scaler_args=dict(enabled=False),
+            straggler_detection=dict(enabled=False, report_freq=50),
+            callbacks=dict(
+                dataloader_speed=dict(every_n=100, save_s3=False, step_size=1),
+                # device_monitor=dict(every_n=200, log_memory_detail=True, save_s3=False, step_size=1),
+                grad_clip=dict(clip_norm=1.0, force_finite=True),
+                heart_beat=dict(every_n=200, save_s3=False, step_size=1, update_interval_in_minute=20),
+                iter_speed=dict(every_n=50, hit_thres=50, save_s3=False, save_s3_every_log_n=500),
+                low_precision=dict(update_iter=1),
+                manual_gc=dict(every_n=200, gc_level=1, warm_up=1),
+                norm_monitor=dict(every_n=100),
+                param_count=dict(save_s3=False),
+                sigma_loss_analysis=dict(every_n=500, every_n_viz=500, save_s3=False),
+                skip_nan_step=dict(max_consecutive_nan=100),
+                training_stats=dict(log_freq=100),
+                compile_tokenizer=dict(enabled=False, warmup_resolutions=["480"]),
+            ),
+        ),
+        checkpoint=dict(
+            dcp_async_mode_enabled=False,
+            enable_gcs_patch_in_boto3=True,
+            keys_not_to_resume=[],
+            # Skip net_ema. (EMA warm-starts from net, see dcp.py)
+            keys_to_skip_loading=[
+                "net_ema.",
+            ],
+            load_ema_to_reg=False,
+            load_from_object_store=dict(bucket="", credentials="", enabled=False),
+            save_to_object_store=dict(bucket="", credentials="", enabled=False),
+            load_path="???",  # Cosmos3-Nano DCP dir; supply via TOML/env
+            load_training_state=False,
+            only_load_scheduler_state=False,
+            save_iter=250,
+            strict_resume=True,
+            verbose=True,
+        ),
+        dataloader_train=L(PackingDataLoader)(
+            audio_sample_rate=48000,
+            dataset_name="action_r2r",
+            max_samples_per_batch=2,
+            # max_sequence_length="${model.config.max_num_tokens_after_packing}",
+            max_sequence_length=None,
+            patch_spatial="${model.config.diffusion_expert_config.patch_spatial}",
+            sound_latent_fps="${model.config.sound_latent_fps}",
+            tokenizer_spatial_compression_factor="${model.config.tokenizer.spatial_compression_factor}",
+            tokenizer_temporal_compression_factor="${model.config.tokenizer.temporal_compression_factor}",
+            dataloader=L(RankPartitionedDataLoader)(
+                batch_size=1,
+                in_order=False,
+                num_workers=3,
+                persistent_workers=True,
+                pin_memory=True,
+                prefetch_factor=2,
+                sampler=None,
+                datasets=dict(
+                    r2r=dict(
+                        ratio=1,
+                        dataset=L(get_action_r2r_lerobot_sft_dataset)(
+                            root="${oc.env:DATASET_PATH}",
+                            fps=10.0,
+                            chunk_length=60,
+                            split="train",
+                            mode="forward_dynamics",
+                            viewpoint="ego_view",
+                            action_normalization=None,
+                            use_image_augmentation=False,
+
+                            resolution="480",
+                            max_action_dim="${model.config.max_action_dim}",
+                            tokenizer_config="${model.config.vlm_config.tokenizer}",
+
+                            cfg_dropout_rate=0.1,
+                            append_viewpoint_info=True,
+                            append_duration_fps_timestamps=True,
+                            append_resolution_info=True,
+                            append_idle_frames=False,
+                            idle_frames_dropout=0.05,
+                            format_prompt_as_json=True,
+
+                            iterable_shuffle=True,
+                            episode_shuffle_seed=42,
+                        ),
+                    ),
+                ),
+            ),
+        ),
+        dataloader_val=None,
+        upload_reproducible_setup=False,
+    ),
+    flags={"allow_objects": True},
+)
+
+
+cs.store(
+    group="experiment",
+    package="_global_",
+    name="action_fd_r2r_posttrain",
+    node=action_fd_r2r_posttrain,
+)
+
+========== cosmos_framework/scripts/train.py ==========
+
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: OpenMDW-1.1
+
+"""SFT training entrypoint backed by the structured TOML dataclass.
+
+Sole input is ``--sft-toml <path>`` — no ``--config`` or interface_toml flow.
+
+Usage::
+
+    torchrun --nproc_per_node=<N> -m cosmos_framework.scripts.train \\
+        --sft-toml=examples/toml/sft_config/<experiment>.toml \\
+        -- optimizer.lr=1e-5 trainer.max_iter=200
+
+The TOML is loaded via ``SFTExperimentConfig.from_toml`` (structural validation,
+raises on unknown keys), then
+``cosmos_framework.configs.toml_config.sft_config.load_experiment_from_toml`` picks the
+base ``config.py`` from ``[job].task`` (``vfm`` → ``cosmos_framework/configs/base/config.py``,
+``vlm`` → ``cosmos_framework/configs/base/reasoner/config.py``), resolves ``[job].experiment``
+against the Hydra ``ConfigStore``, and overlays every other TOML key as a Hydra
+override. Trailing ``key.path=value`` positionals are applied last (so they
+win over TOML).
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import sys
+import traceback
+
+import torch
+from loguru import logger as logging
+
+from cosmos_framework.configs.toml_config.sft_config import load_experiment_from_toml
+from cosmos_framework.utils import distributed
+from cosmos_framework.utils.config import Config
+from cosmos_framework.utils.context_managers import data_loader_init, distributed_init, model_init
+from cosmos_framework.utils.launch import log_reproducible_setup
+from cosmos_framework.utils.lazy_config import LazyConfig, instantiate
+from cosmos_framework.utils.serialization import to_yaml
+from cosmos_framework.utils.training_telemetry import telemetry
+
+# ---------------------------------------------------------------------------
+# --deterministic: mirrors launch_vfm.sh determinism settings.
+# ---------------------------------------------------------------------------
+# Two entry points because the work has to happen at two different points in the
+# launch flow:
+#   1. _setup_deterministic_env_and_backends() — at script entry, before any
+#      CUDA init, so env vars (CUBLAS_WORKSPACE_CONFIG, FLASH_ATTENTION_DETERMINISTIC)
+#      and torch backend flags take effect.
+#   2. _apply_deterministic_config_overrides() — after load_config but before
+#      config.freeze(), so the config mutations land before trainer.__init__
+#      re-applies cudnn from config (imaginaire/trainer.py:125-126).
+#
+# PYTHONHASHSEED must be set externally (Python locks it at interpreter startup);
+# we only warn when it's missing.
+
+
+def _setup_deterministic_env_and_backends() -> None:
+    """Set determinism env vars + torch backend flags. Call at script entry, pre-CUDA init."""
+    if "PYTHONHASHSEED" not in os.environ:
+        logging.warning(
+            "PYTHONHASHSEED is not set; --deterministic is best-effort without it. "
+            "For full reproducibility, prepend `PYTHONHASHSEED=42` (or any fixed value) "
+            "to your launch command — Python's hash seed is fixed at interpreter startup "
+            "and cannot be set retroactively."
+        )
+    os.environ["FLASH_ATTENTION_DETERMINISTIC"] = "1"
+    # CUBLAS_WORKSPACE_CONFIG must be set before any CUBLAS init, hence script entry.
+    # ":4096:8" is the value recommended by PyTorch's `torch.use_deterministic_algorithms`
+    # docs for CUDA >= 10.2 — without it, deterministic cuBLAS GEMMs raise RuntimeError.
+    os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+    torch.backends.cudnn.deterministic = True
+    torch.backends.cudnn.benchmark = False
+    torch.use_deterministic_algorithms(mode=True, warn_only=True)
+    logging.info("Deterministic mode enabled.")
+
+
+def _apply_deterministic_config_overrides(config: Config) -> None:
+    """Apply config mutations. Call after load_config, before config.freeze().
+
+    Forces:
+      - trainer.cudnn.deterministic=True, trainer.cudnn.benchmark=False
+      - trainer.seed=42 when at its default (0)
+      - model.config.compile.enabled=False (any node with the key)
+      - dataloader num_workers=0, prefetch_factor=None, dataset.detshuffle=True
+        on every dataloader-shaped node in dataloader_train/dataloader_val.
+
+    Only existing keys are mutated; projects without these fields are unaffected.
+    """
+    from omegaconf import DictConfig, ListConfig
+
+    config.trainer.cudnn.deterministic = True
+    config.trainer.cudnn.benchmark = False
+    if config.trainer.seed == 0:
+        config.trainer.seed = 42
+
+    def _walk(cfg, mutations: dict) -> int:
+        if cfg is None:
+            return 0
+        n = 0
+        if isinstance(cfg, DictConfig):
+            for k in list(cfg.keys()):
+                if k in mutations:
+                    target = mutations[k]
+                    try:
+                        if cfg[k] != target:
+                            cfg[k] = target
+                            n += 1
+                    except Exception as e:
+                        logging.warning(f"--deterministic: failed to set {k}={target!r}: {e}")
+                    continue
+                try:
+                    v = cfg[k]
+                except Exception:
+                    continue
+                if isinstance(v, (DictConfig, ListConfig)):
+                    n += _walk(v, mutations)
+        elif isinstance(cfg, ListConfig):
+            for item in cfg:
+                if isinstance(item, (DictConfig, ListConfig)):
+                    n += _walk(item, mutations)
+        return n
+
+    # persistent_workers=False is needed alongside num_workers=0 — PyTorch's
+    # DataLoader rejects (num_workers=0, persistent_workers=True) with
+    # ValueError. Nested dataloaders (e.g. PackingDataLoader → RankPartitionedDataLoader)
+    # pass the kwargs straight to torch.utils.data.DataLoader so they trip on this.
+    dl_overrides = {
+        "num_workers": 0,
+        "prefetch_factor": None,
+        "persistent_workers": False,
+        "detshuffle": True,
+    }
+    n_dl = _walk(config.dataloader_train, dl_overrides) + _walk(config.dataloader_val, dl_overrides)
+
+    def _force_compile_disabled(cfg) -> int:
+        """Force ``compile.enabled=False`` on every CompileConfig subtree in cfg.
+
+        Scoped to ``compile`` parents (not a generic ``enabled`` walk) because
+        ``enabled`` is a common key shared by unrelated configs (e.g. EMA).
+        """
+        if cfg is None:
+            return 0
+        n = 0
+        if isinstance(cfg, DictConfig):
+            for k in list(cfg.keys()):
+                try:
+                    v = cfg[k]
+                except Exception:
+                    continue
+                if k == "compile" and isinstance(v, DictConfig) and "enabled" in v:
+                    try:
+                        if v["enabled"] is not False:
+                            v["enabled"] = False
+                            n += 1
+                    except Exception as e:
+                        logging.warning(f"--deterministic: failed to set compile.enabled=False: {e}")
+                elif isinstance(v, (DictConfig, ListConfig)):
+                    n += _force_compile_disabled(v)
+        elif isinstance(cfg, ListConfig):
+            for item in cfg:
+                if isinstance(item, (DictConfig, ListConfig)):
+                    n += _force_compile_disabled(item)
+        return n
+
+    # Force compile.enabled=False: Blackwell FMHA must be forced to
+    # non-deterministic mode due to an implementation limitation (no deterministic
+    # FMHA kernel on Blackwell). torch.compile=True freezes kernel selection in
+    # the compiled graph, so the per-kernel force cannot be applied — determinism
+    # under --deterministic therefore requires the eager (non-compiled) path.
+    n_tc = _force_compile_disabled(config.model)
+    logging.info(
+        f"--deterministic: applied {n_dl} dataloader override(s), "
+        f"{n_tc} compile.enabled override(s); trainer.seed={config.trainer.seed}"
+    )
+
+
+@logging.catch(reraise=True)
+@telemetry.monitor
+def launch(config: Config, args: argparse.Namespace) -> None:
+    # Need to initialize the distributed environment before calling config.validate() because it tries to synchronize
+    # a buffer across ranks. If you don't do this, then you end up allocating a bunch of buffers on rank 0, and also that
+    # check doesn't actually do anything.
+    with distributed_init():
+        distributed.init()
+
+    # Apply --deterministic config-level overrides before validate/freeze/trainer-init
+    # so (a) validate inspects the config the trainer will actually consume, and
+    # (b) trainer.__init__ doesn't undo the script-level backends settings
+    # (imaginaire/trainer.py:125-126 re-applies cudnn from config).
+    if args.deterministic:
+        _apply_deterministic_config_overrides(config)
+    # Check that the config is valid
+    config.validate()
+    # Freeze the config so developers don't change it during training.
+    config.freeze()  # type: ignore
+    trainer = config.trainer.type(config)
+    # Setup the miscellaneous stuff for reproducibility.
+    log_reproducible_setup(config, args)
+
+    if args.attach_vscode_debugger:
+        print(f"RANK: {os.environ['RANK']}")
+        if os.environ["RANK"] == "0":
+            import debugpy  # noqa: T100
+
+            debugpy.listen(3002)  # noqa: T100
+            print("Waiting for debugger to attach. Listening on port 3002...")
+            debugpy.wait_for_client()  # noqa: T100
+
+    with model_init():
+        model = instantiate(config.model)
+
+    # Create the dataloaders.
+    with data_loader_init():
+        dataloader_train = instantiate(config.dataloader_train)
+        dataloader_val = instantiate(config.dataloader_val)
+
+    # Start training. Give callbacks a final failure hook so external
+    # orchestrators (including Cosmos) receive a terminal status record.
+    try:
+        trainer.train(
+            model,
+            dataloader_train,
+            dataloader_val,
+        )
+    except BaseException as error:
+        trainer.callbacks.on_exception(error)
+        from cosmos_framework.callbacks.workflow_status import write_early_failure
+
+        # The callback may be disabled. Publish a rank-zero fallback only if
+        # this exception has not already been reported, with its actual phase.
+        write_early_failure(error, phase="training")
+        raise
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="SFT training (structured TOML)")
+    parser.add_argument(
+        "--sft-toml",
+        required=True,
+        help=(
+            "Path to an SFT structured-dataclass TOML — see "
+            "cosmos_framework/configs/toml_config/sft_config.py "
+            "(SFTExperimentConfig)."
+        ),
+    )
+    parser.add_argument(
+        "opts",
+        nargs=argparse.REMAINDER,
+        default=[],
+        help=(
+            "Extra Hydra-style dotted-path overrides applied AFTER the TOML "
+            "values (so they win). Use the standard Hydra syntax, e.g. "
+            "'optimizer.lr=1e-5 trainer.max_iter=200 "
+            "model.config.parallelism.data_parallel_shard_degree=4'. "
+            "Prefix with '--' to make argparse stop interpreting the rest as "
+            "flags."
+        ),
+    )
+    parser.add_argument(
+        "--dryrun",
+        action="store_true",
+        help="Do a dry run without training. Useful for debugging the config.",
+    )
+    parser.add_argument(
+        "--attach_vscode_debugger",
+        action="store_true",
+        help="Debug mode. Will start a debugpy server at 0.0.0.0:3002.",
+    )
+    parser.add_argument(
+        "--deterministic",
+        action="store_true",
+        help=(
+            "Enable deterministic mode (mirrors launch_vfm.sh). Auto-applies env: "
+            "CUBLAS_WORKSPACE_CONFIG=:4096:8, FLASH_ATTENTION_DETERMINISTIC=1; torch backends: "
+            "cudnn.deterministic=True, cudnn.benchmark=False, "
+            "use_deterministic_algorithms(warn_only=True); config: trainer.cudnn.{deterministic, "
+            "benchmark}, trainer.seed=42 (when at default 0), "
+            "model.config.compile.enabled=False, and for every dataloader in "
+            "dataloader_train/dataloader_val: num_workers=0, prefetch_factor=None, "
+            "dataset.detshuffle=True. PYTHONHASHSEED must be set externally (e.g. "
+            "`PYTHONHASHSEED=42 torchrun ...`) since Python locks it in at interpreter startup."
+        ),
+    )
+    args = parser.parse_args()
+
+    if args.deterministic:
+        _setup_deterministic_env_and_backends()
+
+    try:
+        config = load_experiment_from_toml(args.sft_toml, extra_overrides=args.opts)
+
+        # log_reproducible_setup reads args.config for telemetry; this entrypoint
+        # only takes --sft-toml, so alias it so the launch info records the TOML.
+        args.config = args.sft_toml
+
+        if args.dryrun:
+            logging.info("Config:\n" + config.pretty_print(use_color=True))
+            os.makedirs(config.job.path_local, exist_ok=True)
+            try:
+                to_yaml(config, f"{config.job.path_local}/config.yaml")
+            except Exception:
+                logging.error("to_yaml failed, falling back to LazyConfig.save_yaml:")
+                logging.error(f"Traceback: {traceback.format_exc()}")
+                LazyConfig.save_yaml(config, f"{config.job.path_local}/config.yaml")
+            print(f"{config.job.path_local}/config.yaml")
+        else:
+            launch(config, args)
+            # Some streaming dataloaders leave an unreachable native thread
+            # alive after successful training. This opt-in path preserves the
+            # established workaround while keeping normal atexit behavior by
+            # default. Failures still propagate through the exception handler.
+            if os.environ.get("COSMOS_EXIT_WITHOUT_FINALIZE", "").lower() in ("1", "true"):
+                logging.info("COSMOS_EXIT_WITHOUT_FINALIZE set: exiting without interpreter finalization.")
+                sys.stdout.flush()
+                sys.stderr.flush()
+                os._exit(0)
+    except BaseException as error:
+        from cosmos_framework.callbacks.workflow_status import write_early_failure
+
+        write_early_failure(error)
+        raise
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

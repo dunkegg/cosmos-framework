@@ -1,0 +1,2607 @@
+[
+  {
+    "case_id": "blocks_ranking_rgb/seed_1000000004",
+    "episode": "RoboTwin/blocks_ranking_rgb/seed_1000000004",
+    "event_id": "failure_001",
+    "codes": [
+      "FAIL.C09"
+    ],
+    "process_failure": false,
+    "outcome_failure": true,
+    "start_frame": 259,
+    "end_frame": 1200,
+    "checkpoint_frame": 1200,
+    "failed_segments": [],
+    "related_segments": [
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Reach",
+        "end_frame": 31,
+        "id": "semantic_001",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 0
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Grasp",
+        "end_frame": 39,
+        "id": "semantic_002",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 31
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Carry",
+        "end_frame": 62,
+        "id": "semantic_003",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 39
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Place",
+        "end_frame": 76,
+        "id": "semantic_004",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 62
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Release",
+        "end_frame": 83,
+        "id": "semantic_005",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 76
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Reach",
+        "end_frame": 101,
+        "id": "semantic_006",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 83
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Grasp",
+        "end_frame": 116,
+        "id": "semantic_007",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 101
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Carry",
+        "end_frame": 147,
+        "id": "semantic_008",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 116
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Place",
+        "end_frame": 153,
+        "id": "semantic_009",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 147
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Release",
+        "end_frame": 160,
+        "id": "semantic_010",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 153
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Reach",
+        "end_frame": 200,
+        "id": "semantic_011",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 153
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Grasp",
+        "end_frame": 211,
+        "id": "semantic_013",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 200
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Carry",
+        "end_frame": 244,
+        "id": "semantic_014",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 211
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Place",
+        "end_frame": 252,
+        "id": "semantic_015",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 244
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Release",
+        "end_frame": 259,
+        "id": "semantic_016",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 252
+      }
+    ],
+    "evidence": "任务要求沿world x递增方向排列红、绿、蓝方块。实际终态block1(红) x=0.0686m，block2(绿) x=-0.0043m，block3(蓝) x=-0.0775m，实际排列为蓝、绿、红，导致red_x_lt_green_x与green_x_lt_blue_x判据均失败，空间排列关系未达成。",
+    "recovery_assessment": {
+      "frames": [
+        259,
+        560,
+        800,
+        1040,
+        1200
+      ],
+      "status": "not_recovered_as_of_checkpoint"
+    }
+  },
+  {
+    "case_id": "blocks_ranking_rgb/seed_1000000023",
+    "episode": "RoboTwin/blocks_ranking_rgb/seed_1000000023",
+    "event_id": "failure_001",
+    "codes": [
+      "FAIL.C09"
+    ],
+    "process_failure": false,
+    "outcome_failure": true,
+    "start_frame": 1120,
+    "end_frame": 1200,
+    "checkpoint_frame": 1200,
+    "failed_segments": [],
+    "related_segments": [
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Reach",
+        "end_frame": 25,
+        "id": "semantic_001",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 0
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Grasp",
+        "end_frame": 33,
+        "id": "semantic_002",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 25
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Carry",
+        "end_frame": 62,
+        "id": "semantic_003",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 33
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Place",
+        "end_frame": 70,
+        "id": "semantic_004",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 62
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Reach",
+        "end_frame": 110,
+        "id": "semantic_005",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 70
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Grasp",
+        "end_frame": 117,
+        "id": "semantic_006",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 110
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Carry",
+        "end_frame": 145,
+        "id": "semantic_007",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 117
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Place",
+        "end_frame": 152,
+        "id": "semantic_008",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 145
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Reach",
+        "end_frame": 225,
+        "id": "semantic_009",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 168
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Grasp",
+        "end_frame": 233,
+        "id": "semantic_010",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 225
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Carry",
+        "end_frame": 255,
+        "id": "semantic_011",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 233
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Place",
+        "end_frame": 263,
+        "id": "semantic_012",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 255
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Reach",
+        "end_frame": 518,
+        "id": "semantic_013",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 472
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Grasp",
+        "end_frame": 543,
+        "id": "semantic_014",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 518
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Carry",
+        "end_frame": 565,
+        "id": "semantic_015",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 543
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Place",
+        "end_frame": 573,
+        "id": "semantic_016",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 565
+      }
+    ],
+    "evidence": "在第1200帧终态检查点，实测方块世界坐标x轴位置为：蓝色方块(block3)约为-0.0787m，绿色方块(block2)约为-0.0274m，红色方块(block1)约为0.0451m；实际空间次序为蓝-绿-红递增，任务要求的红-绿-蓝次序未达成，对应谓词red_x_lt_green_x与green_x_lt_blue_x均判定失败。",
+    "recovery_assessment": {
+      "frames": [
+        581,
+        1200
+      ],
+      "status": "not_recovered_as_of_checkpoint"
+    }
+  },
+  {
+    "case_id": "blocks_ranking_rgb/seed_1000000027",
+    "episode": "RoboTwin/blocks_ranking_rgb/seed_1000000027",
+    "event_id": "failure_001",
+    "codes": [
+      "FAIL.A01"
+    ],
+    "process_failure": true,
+    "outcome_failure": false,
+    "start_frame": 0,
+    "end_frame": 84,
+    "checkpoint_frame": 80,
+    "failed_segments": [],
+    "related_segments": [
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Reach",
+        "end_frame": 28,
+        "id": "semantic_001",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 0
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Grasp",
+        "end_frame": 38,
+        "id": "semantic_002",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 28
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Lift",
+        "end_frame": 49,
+        "id": "semantic_003",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 38
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Carry",
+        "end_frame": 69,
+        "id": "semantic_004",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 49
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Place",
+        "end_frame": 75,
+        "id": "semantic_005",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 69
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Release",
+        "end_frame": 84,
+        "id": "semantic_006",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 75
+      }
+    ],
+    "evidence": "任务指令要求右臂抓取红色方块并置于左侧，但右臂在f28-f38抓取了蓝色方块（block3）并在f69-f84将其搬运放置至左侧，操作对象不符。",
+    "recovery_assessment": {
+      "frames": [
+        36,
+        80
+      ],
+      "status": "not_recovered_as_of_checkpoint"
+    }
+  },
+  {
+    "case_id": "blocks_ranking_rgb/seed_1000000027",
+    "episode": "RoboTwin/blocks_ranking_rgb/seed_1000000027",
+    "event_id": "failure_002",
+    "codes": [
+      "FAIL.B03"
+    ],
+    "process_failure": true,
+    "outcome_failure": false,
+    "start_frame": 259,
+    "end_frame": 296,
+    "checkpoint_frame": null,
+    "failed_segments": [
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Grasp",
+        "end_frame": 291,
+        "id": "semantic_016",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 282
+      }
+    ],
+    "related_segments": [
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Reach",
+        "end_frame": 282,
+        "id": "semantic_015",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 259
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Grasp",
+        "end_frame": 291,
+        "id": "semantic_016",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 282
+      }
+    ],
+    "evidence": "右臂在f280-f287闭爪尝试抓取红色方块时，指尖接触方块但未形成夹持约束，碰撞将方块推移撞离，夹爪完全闭合空夹，抓持未建立。",
+    "recovery_assessment": {
+      "frames": [
+        287,
+        640
+      ],
+      "status": "attempted_not_recovered"
+    }
+  },
+  {
+    "case_id": "blocks_ranking_rgb/seed_1000000027",
+    "episode": "RoboTwin/blocks_ranking_rgb/seed_1000000027",
+    "event_id": "failure_003",
+    "codes": [
+      "FAIL.C09"
+    ],
+    "process_failure": false,
+    "outcome_failure": true,
+    "start_frame": 1185,
+    "end_frame": 1200,
+    "checkpoint_frame": 1200,
+    "failed_segments": [],
+    "related_segments": [],
+    "evidence": "终态检查点f1200处，三个方块在world x轴上的排列次序为绿、蓝、红，未能达成指令要求的红<绿<蓝空间次序，且红绿间距dx=0.443m超限，空间排列关系未达成。",
+    "recovery_assessment": {
+      "frames": [
+        1185,
+        1200
+      ],
+      "status": "not_recovered_as_of_checkpoint"
+    }
+  },
+  {
+    "case_id": "blocks_ranking_rgb/seed_1000000041",
+    "episode": "RoboTwin/blocks_ranking_rgb/seed_1000000041",
+    "event_id": "failure_001",
+    "codes": [
+      "FAIL.C09"
+    ],
+    "process_failure": false,
+    "outcome_failure": true,
+    "start_frame": 822,
+    "end_frame": 1200,
+    "checkpoint_frame": 1200,
+    "failed_segments": [],
+    "related_segments": [
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Reach",
+        "end_frame": 818,
+        "id": "semantic_043",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 797
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Grasp",
+        "end_frame": 820,
+        "id": "semantic_044",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 818
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Release",
+        "end_frame": 824,
+        "id": "semantic_045",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 820
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Move",
+        "end_frame": 907,
+        "id": "semantic_046",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 824
+      }
+    ],
+    "evidence": "F1200结果检查点处实测三色方块世界坐标X轴顺序为绿(-0.060m) < 蓝(0.026m) < 红(0.144m)，未能满足任务要求的red_x < green_x < blue_x排列，red_x_lt_green_x等空间排列谓词判定失败。",
+    "recovery_assessment": {
+      "frames": [
+        822,
+        1200
+      ],
+      "status": "not_recovered_as_of_checkpoint"
+    }
+  },
+  {
+    "case_id": "blocks_ranking_rgb/seed_1000000068",
+    "episode": "RoboTwin/blocks_ranking_rgb/seed_1000000068",
+    "event_id": "failure_001",
+    "codes": [
+      "FAIL.C09"
+    ],
+    "process_failure": false,
+    "outcome_failure": true,
+    "start_frame": 230,
+    "end_frame": 1200,
+    "checkpoint_frame": 1200,
+    "failed_segments": [],
+    "related_segments": [
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Carry",
+        "end_frame": 230,
+        "id": "semantic_015",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 187
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Place",
+        "end_frame": 237,
+        "id": "semantic_016",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 230
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Release",
+        "end_frame": 244,
+        "id": "semantic_017",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 237
+      }
+    ],
+    "evidence": "终态检查点frame 1200处实测世界坐标显示block1(红) x=0.0707，block2(绿) x=-0.0045，block3(蓝) x=-0.0648，排列为蓝-绿-红，违反red_x < green_x与green_x < blue_x的空间次序要求。",
+    "recovery_assessment": {
+      "frames": [
+        244,
+        1200
+      ],
+      "status": "not_recovered_as_of_checkpoint"
+    }
+  },
+  {
+    "case_id": "blocks_ranking_rgb/seed_1000000072",
+    "episode": "RoboTwin/blocks_ranking_rgb/seed_1000000072",
+    "event_id": "failure_001",
+    "codes": [
+      "FAIL.C09"
+    ],
+    "process_failure": false,
+    "outcome_failure": true,
+    "start_frame": 1163,
+    "end_frame": 1200,
+    "checkpoint_frame": 1200,
+    "failed_segments": [],
+    "related_segments": [
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Place",
+        "end_frame": 71,
+        "id": "semantic_005",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 63
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Place",
+        "end_frame": 168,
+        "id": "semantic_011",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 148
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Place",
+        "end_frame": 252,
+        "id": "semantic_017",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 240
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Adjust",
+        "end_frame": 1040,
+        "id": "semantic_019",
+        "module_code": "MOD.CONTACT_MOTION",
+        "semantic_status": "single",
+        "start_frame": 729
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Move",
+        "end_frame": 1163,
+        "id": "semantic_022",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 1143
+      }
+    ],
+    "evidence": "终态检查点F1200处，三方块世界x坐标分别为蓝块(block3) -0.0918m、绿块(block2) -0.0203m、红块(block1) 0.0533m，空间排列次序为蓝-绿-红，违背任务要求的红<绿<蓝空间次序，判定FAIL.C09。",
+    "recovery_assessment": {
+      "frames": [
+        254,
+        1200
+      ],
+      "status": "not_recovered_as_of_checkpoint"
+    }
+  },
+  {
+    "case_id": "blocks_ranking_rgb/seed_1000000125",
+    "episode": "RoboTwin/blocks_ranking_rgb/seed_1000000125",
+    "event_id": "failure_001",
+    "codes": [
+      "FAIL.C09"
+    ],
+    "process_failure": false,
+    "outcome_failure": true,
+    "start_frame": 274,
+    "end_frame": 1200,
+    "checkpoint_frame": 1200,
+    "failed_segments": [],
+    "related_segments": [
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Place",
+        "end_frame": 89,
+        "id": "semantic_005",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 81
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Release",
+        "end_frame": 94,
+        "id": "semantic_006",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 89
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Place",
+        "end_frame": 179,
+        "id": "semantic_012",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 173
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Release",
+        "end_frame": 186,
+        "id": "semantic_013",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 179
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Place",
+        "end_frame": 261,
+        "id": "semantic_019",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 253
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Release",
+        "end_frame": 267,
+        "id": "semantic_020",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 261
+      }
+    ],
+    "evidence": "第274帧三块方块均放置完毕后，世界坐标显示各方块x坐标分别为蓝块-0.076m、绿块-0.031m、红块0.044m，空间排列呈现为蓝-绿-红，与任务指令规定的红-绿-蓝（世界x坐标严格单调递增）完全反向，终态检查点第1200帧red_x_lt_green_x和green_x_lt_blue_x持续失败。",
+    "recovery_assessment": {
+      "frames": [
+        274,
+        1200
+      ],
+      "status": "not_recovered_as_of_checkpoint"
+    }
+  },
+  {
+    "case_id": "blocks_ranking_rgb/seed_1000000136",
+    "episode": "RoboTwin/blocks_ranking_rgb/seed_1000000136",
+    "event_id": "failure_001",
+    "codes": [
+      "FAIL.C09"
+    ],
+    "process_failure": false,
+    "outcome_failure": true,
+    "start_frame": 256,
+    "end_frame": 1200,
+    "checkpoint_frame": 1200,
+    "failed_segments": [],
+    "related_segments": [
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Place",
+        "end_frame": 256,
+        "id": "semantic_013",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 240
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Move",
+        "end_frame": 1200,
+        "id": "semantic_016",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 465
+      }
+    ],
+    "evidence": "终态检查点frame 1200，方块坐标x(block1)=0.0949, x(block2)=-0.0154, x(block3)=-0.1017，实际世界x轴排列顺序为blue, green, red，未达成red < green < blue的空间排列要求。",
+    "recovery_assessment": {
+      "frames": [
+        260,
+        1200
+      ],
+      "status": "not_recovered_as_of_checkpoint"
+    }
+  },
+  {
+    "case_id": "blocks_ranking_rgb/seed_1000000327",
+    "episode": "RoboTwin/blocks_ranking_rgb/seed_1000000327",
+    "event_id": "failure_001",
+    "codes": [
+      "FAIL.C09"
+    ],
+    "process_failure": false,
+    "outcome_failure": true,
+    "start_frame": 0,
+    "end_frame": 1200,
+    "checkpoint_frame": 1200,
+    "failed_segments": [],
+    "related_segments": [
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Place",
+        "end_frame": 88,
+        "id": "semantic_005",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 73
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Place",
+        "end_frame": 183,
+        "id": "semantic_011",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 169
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Place",
+        "end_frame": 270,
+        "id": "semantic_016",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 248
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Move",
+        "end_frame": 1200,
+        "id": "semantic_022",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 1183
+      }
+    ],
+    "evidence": "任务要求在world_x递增方向依次排列红、绿、蓝方块。在轨迹终态第1200帧检查点，实测各方块world_x坐标为block3（蓝）-0.0638m、block2（绿）0.0347m、block1（红）0.1351m，实际排列次序为蓝-绿-红，判定谓词red_x_lt_green_x与green_x_lt_blue_x均失败，空间排列关系未达成。",
+    "recovery_assessment": {
+      "frames": [
+        1040,
+        1200
+      ],
+      "status": "not_recovered_as_of_checkpoint"
+    }
+  },
+  {
+    "case_id": "blocks_ranking_rgb/seed_1000000351",
+    "episode": "RoboTwin/blocks_ranking_rgb/seed_1000000351",
+    "event_id": "failure_001",
+    "codes": [
+      "FAIL.B03",
+      "FAIL.C09"
+    ],
+    "process_failure": true,
+    "outcome_failure": true,
+    "start_frame": 194,
+    "end_frame": 1200,
+    "checkpoint_frame": 1200,
+    "failed_segments": [
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Grasp",
+        "end_frame": 206,
+        "id": "semantic_013",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 194
+      }
+    ],
+    "related_segments": [
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Reach",
+        "end_frame": 194,
+        "id": "semantic_012",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 176
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Grasp",
+        "end_frame": 206,
+        "id": "semantic_013",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 194
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Move",
+        "end_frame": 1200,
+        "id": "semantic_014",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 206
+      }
+    ],
+    "evidence": "右臂在帧194-206执行对红块的闭合抓取尝试，夹爪闭合时指尖触碰红块但未建立约束，关节实测开度闭合至0形成空夹；红块滞留桌面未被提起，右臂随后空手移动，终态红绿蓝方块世界x坐标排列未达成要求。",
+    "recovery_assessment": {
+      "frames": [
+        206,
+        1200
+      ],
+      "status": "not_recovered_as_of_checkpoint"
+    }
+  },
+  {
+    "case_id": "blocks_ranking_rgb/seed_1000000377",
+    "episode": "RoboTwin/blocks_ranking_rgb/seed_1000000377",
+    "event_id": "failure_001",
+    "codes": [
+      "FAIL.C09"
+    ],
+    "process_failure": false,
+    "outcome_failure": true,
+    "start_frame": 248,
+    "end_frame": 1200,
+    "checkpoint_frame": 1200,
+    "failed_segments": [],
+    "related_segments": [
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Reach",
+        "end_frame": 38,
+        "id": "semantic_001",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 0
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Grasp",
+        "end_frame": 41,
+        "id": "semantic_002",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 38
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Lift",
+        "end_frame": 47,
+        "id": "semantic_003",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 41
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Carry",
+        "end_frame": 60,
+        "id": "semantic_004",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 47
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Place",
+        "end_frame": 68,
+        "id": "semantic_005",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 60
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Release",
+        "end_frame": 77,
+        "id": "semantic_006",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 68
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.ReturnToHome",
+        "end_frame": 106,
+        "id": "semantic_007",
+        "module_code": "MOD.CONTROL_RECOVERY",
+        "semantic_status": "single",
+        "start_frame": 77
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Reach",
+        "end_frame": 116,
+        "id": "semantic_008",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 92
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Grasp",
+        "end_frame": 118,
+        "id": "semantic_009",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 116
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Lift",
+        "end_frame": 126,
+        "id": "semantic_010",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 118
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Carry",
+        "end_frame": 146,
+        "id": "semantic_011",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 126
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Place",
+        "end_frame": 152,
+        "id": "semantic_012",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 146
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Release",
+        "end_frame": 155,
+        "id": "semantic_013",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 152
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.ReturnToHome",
+        "end_frame": 188,
+        "id": "semantic_014",
+        "module_code": "MOD.CONTROL_RECOVERY",
+        "semantic_status": "single",
+        "start_frame": 155
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Reach",
+        "end_frame": 205,
+        "id": "semantic_015",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 158
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Grasp",
+        "end_frame": 212,
+        "id": "semantic_016",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 205
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Lift",
+        "end_frame": 218,
+        "id": "semantic_017",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 212
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Carry",
+        "end_frame": 239,
+        "id": "semantic_018",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 218
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Place",
+        "end_frame": 248,
+        "id": "semantic_019",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 239
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Release",
+        "end_frame": 257,
+        "id": "semantic_020",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 248
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.ReturnToHome",
+        "end_frame": 272,
+        "id": "semantic_021",
+        "module_code": "MOD.CONTROL_RECOVERY",
+        "semantic_status": "single",
+        "start_frame": 257
+      }
+    ],
+    "evidence": "在终点检查点frame 1200，任务要求红绿蓝三色方块沿世界坐标x轴递增排列（red.x < green.x < blue.x）。实测终端坐标为red.x=0.0939m, green.x=-0.0176m, blue.x=-0.0872m，实际空间排列为蓝-绿-红，判定谓词red_x_lt_green_x与green_x_lt_blue_x均失败，空间排列关系未达成。",
+    "recovery_assessment": {
+      "frames": [
+        272,
+        1200
+      ],
+      "status": "not_recovered_as_of_checkpoint"
+    }
+  },
+  {
+    "case_id": "blocks_ranking_rgb/seed_1000000429",
+    "episode": "RoboTwin/blocks_ranking_rgb/seed_1000000429",
+    "event_id": "failure_001",
+    "codes": [
+      "FAIL.B03"
+    ],
+    "process_failure": true,
+    "outcome_failure": false,
+    "start_frame": 747,
+    "end_frame": 758,
+    "checkpoint_frame": 755,
+    "failed_segments": [
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Grasp",
+        "end_frame": 755,
+        "id": "semantic_019",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 747
+      }
+    ],
+    "related_segments": [
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Reach",
+        "end_frame": 747,
+        "id": "semantic_018",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 700
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Grasp",
+        "end_frame": 755,
+        "id": "semantic_019",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 747
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Move",
+        "end_frame": 780,
+        "id": "semantic_020",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 755
+      }
+    ],
+    "evidence": "左臂在帧747-755接近绿色方块执行抓取闭爪，闭合过程中方块向外滑脱弹开，夹爪于帧755完全空闭合（实测指间距闭合至0），未能建立有效抓持。",
+    "recovery_assessment": {
+      "frames": [
+        755,
+        782,
+        800,
+        1200
+      ],
+      "status": "attempted_not_recovered"
+    }
+  },
+  {
+    "case_id": "blocks_ranking_rgb/seed_1000000429",
+    "episode": "RoboTwin/blocks_ranking_rgb/seed_1000000429",
+    "event_id": "failure_002",
+    "codes": [
+      "FAIL.C09"
+    ],
+    "process_failure": false,
+    "outcome_failure": true,
+    "start_frame": 1120,
+    "end_frame": 1200,
+    "checkpoint_frame": 1200,
+    "failed_segments": [],
+    "related_segments": [
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Move",
+        "end_frame": 1200,
+        "id": "semantic_028",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 966
+      }
+    ],
+    "evidence": "终态帧1200检查点，三色方块在world_x坐标轴实际次序为绿(-0.238m)、蓝(-0.046m)、红(0.165m)，未满足红<绿<蓝递增要求，且相邻dx与dy条件均超标失败。",
+    "recovery_assessment": {
+      "frames": [
+        1120,
+        1200
+      ],
+      "status": "not_recovered_as_of_checkpoint"
+    }
+  },
+  {
+    "case_id": "blocks_ranking_rgb/seed_1000000447",
+    "episode": "RoboTwin/blocks_ranking_rgb/seed_1000000447",
+    "event_id": "failure_001",
+    "codes": [
+      "FAIL.A01",
+      "FAIL.A03"
+    ],
+    "process_failure": true,
+    "outcome_failure": false,
+    "start_frame": 0,
+    "end_frame": 75,
+    "checkpoint_frame": 39,
+    "failed_segments": [],
+    "related_segments": [
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Reach",
+        "end_frame": 31,
+        "id": "semantic_001",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 0
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Grasp",
+        "end_frame": 44,
+        "id": "semantic_002",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 31
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Carry",
+        "end_frame": 67,
+        "id": "semantic_003",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 44
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Release",
+        "end_frame": 75,
+        "id": "semantic_004",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 67
+      }
+    ],
+    "evidence": "任务指令明确要求先由右臂抓取红块（block1），实际自F0起由左臂接近并抓取蓝块（block3）并在F67-F75释放到桌面中央区域。",
+    "recovery_assessment": {
+      "frames": [
+        75,
+        1200
+      ],
+      "status": "not_recovered_as_of_checkpoint"
+    }
+  },
+  {
+    "case_id": "blocks_ranking_rgb/seed_1000000447",
+    "episode": "RoboTwin/blocks_ranking_rgb/seed_1000000447",
+    "event_id": "failure_002",
+    "codes": [
+      "FAIL.C09",
+      "FAIL.C10"
+    ],
+    "process_failure": false,
+    "outcome_failure": true,
+    "start_frame": 1163,
+    "end_frame": 1200,
+    "checkpoint_frame": 1200,
+    "failed_segments": [],
+    "related_segments": [
+      {
+        "arm": "right",
+        "atom_code": "ATOM.ReturnToHome",
+        "end_frame": 1163,
+        "id": "semantic_034",
+        "module_code": "MOD.CONTROL_RECOVERY",
+        "semantic_status": "single",
+        "start_frame": 967
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.ReturnToHome",
+        "end_frame": 1169,
+        "id": "semantic_035",
+        "module_code": "MOD.CONTROL_RECOVERY",
+        "semantic_status": "single",
+        "start_frame": 1043
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Reach",
+        "end_frame": 1195,
+        "id": "semantic_036",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 1163
+      }
+    ],
+    "evidence": "在终态F1200检查点，world_x坐标显示排列为蓝(block3)、绿(block2)、红(block1)，未能达成red_x < green_x < blue_x；同时右爪闭合命令未达到张开要求（normalized command <= 0.8）。",
+    "recovery_assessment": {
+      "frames": [
+        1185,
+        1200
+      ],
+      "status": "not_recovered_as_of_checkpoint"
+    }
+  },
+  {
+    "case_id": "blocks_ranking_rgb/seed_1000000459",
+    "episode": "RoboTwin/blocks_ranking_rgb/seed_1000000459",
+    "event_id": "failure_001",
+    "codes": [
+      "FAIL.C09"
+    ],
+    "process_failure": false,
+    "outcome_failure": true,
+    "start_frame": 240,
+    "end_frame": 1200,
+    "checkpoint_frame": 1200,
+    "failed_segments": [],
+    "related_segments": [
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Place",
+        "end_frame": 246,
+        "id": "semantic_016",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 235
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Release",
+        "end_frame": 248,
+        "id": "semantic_017",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 246
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.ReturnToHome",
+        "end_frame": 261,
+        "id": "semantic_018",
+        "module_code": "MOD.CONTROL_RECOVERY",
+        "semantic_status": "single",
+        "start_frame": 248
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Move",
+        "end_frame": 1200,
+        "id": "semantic_019",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 490
+      }
+    ],
+    "evidence": "在放置完成及终态检查点frame 1200，方块沿world x轴坐标依次为block3(蓝, x=-0.0839)、block2(绿, x=-0.0008)、block1(红, x=0.0778)，未能达成任务要求的red_x < green_x < blue_x空间排列关系，red_x_lt_green_x与green_x_lt_blue_x谓词均为fail。",
+    "recovery_assessment": {
+      "frames": [
+        240,
+        1200
+      ],
+      "status": "not_recovered_as_of_checkpoint"
+    }
+  },
+  {
+    "case_id": "blocks_ranking_rgb/seed_1000000472",
+    "episode": "RoboTwin/blocks_ranking_rgb/seed_1000000472",
+    "event_id": "failure_001",
+    "codes": [
+      "FAIL.C09"
+    ],
+    "process_failure": false,
+    "outcome_failure": true,
+    "start_frame": 1137,
+    "end_frame": 1200,
+    "checkpoint_frame": 1200,
+    "failed_segments": [],
+    "related_segments": [
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Move",
+        "end_frame": 1200,
+        "id": "semantic_048",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 1137
+      }
+    ],
+    "evidence": "在终态检查点F1200处，多物体空间排列关系未达成：实测world_x次序为绿块(0.006m)<蓝块(0.039m)<红块(0.079m)，未满足red_x<green_x<blue_x的要求；且red_green_abs_dy_lt_0_03与green_blue_abs_dy_lt_0_03均超差未通过。",
+    "recovery_assessment": {
+      "frames": [
+        829,
+        1200
+      ],
+      "status": "attempted_not_recovered"
+    }
+  },
+  {
+    "case_id": "blocks_ranking_rgb/seed_1000000655",
+    "episode": "RoboTwin/blocks_ranking_rgb/seed_1000000655",
+    "event_id": "failure_001",
+    "codes": [
+      "FAIL.A01"
+    ],
+    "process_failure": true,
+    "outcome_failure": false,
+    "start_frame": 0,
+    "end_frame": 62,
+    "checkpoint_frame": 28,
+    "failed_segments": [
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Reach",
+        "end_frame": 28,
+        "id": "semantic_001",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 0
+      }
+    ],
+    "related_segments": [
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Reach",
+        "end_frame": 28,
+        "id": "semantic_001",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 0
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Grasp",
+        "end_frame": 35,
+        "id": "semantic_002",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 28
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Carry",
+        "end_frame": 51,
+        "id": "semantic_003",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 35
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Place",
+        "end_frame": 62,
+        "id": "semantic_004",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 51
+      }
+    ],
+    "evidence": "指令要求右臂首先抓取红色方块并放置在左侧，但右臂在f20-f28实际接近并抓取了蓝色方块（block3）。",
+    "recovery_assessment": {
+      "frames": [
+        59,
+        68
+      ],
+      "status": "not_recovered_as_of_checkpoint"
+    }
+  },
+  {
+    "case_id": "blocks_ranking_rgb/seed_1000000655",
+    "episode": "RoboTwin/blocks_ranking_rgb/seed_1000000655",
+    "event_id": "failure_002",
+    "codes": [
+      "FAIL.B01",
+      "FAIL.C09",
+      "FAIL.C10"
+    ],
+    "process_failure": true,
+    "outcome_failure": true,
+    "start_frame": 444,
+    "end_frame": 1200,
+    "checkpoint_frame": 687,
+    "failed_segments": [
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Grasp",
+        "end_frame": 700,
+        "id": "semantic_017",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 681
+      }
+    ],
+    "related_segments": [
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Reach",
+        "end_frame": 681,
+        "id": "semantic_016",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 444
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Grasp",
+        "end_frame": 700,
+        "id": "semantic_017",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 681
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Move",
+        "end_frame": 816,
+        "id": "semantic_018",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 700
+      }
+    ],
+    "evidence": "在f673-f681右臂夹爪闭合时未接触并抓取任何方块（空闭），随后空爪移动并悬停至终态，且终态right_gripper_command_open未达成，三个方块最终世界坐标x顺序为blue<green<red，未满足red<green<blue的要求。",
+    "recovery_assessment": {
+      "frames": [
+        800,
+        1200
+      ],
+      "status": "not_recovered_as_of_checkpoint"
+    }
+  },
+  {
+    "case_id": "blocks_ranking_rgb/seed_1000000685",
+    "episode": "RoboTwin/blocks_ranking_rgb/seed_1000000685",
+    "event_id": "failure_001",
+    "codes": [
+      "FAIL.C09"
+    ],
+    "process_failure": false,
+    "outcome_failure": true,
+    "start_frame": 246,
+    "end_frame": 1200,
+    "checkpoint_frame": 1200,
+    "failed_segments": [],
+    "related_segments": [
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Reach",
+        "end_frame": 36,
+        "id": "semantic_001",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 0
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Grasp",
+        "end_frame": 48,
+        "id": "semantic_002",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 36
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Lift",
+        "end_frame": 57,
+        "id": "semantic_003",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 48
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Carry",
+        "end_frame": 73,
+        "id": "semantic_004",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 57
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Place",
+        "end_frame": 82,
+        "id": "semantic_005",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 73
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Move",
+        "end_frame": 112,
+        "id": "semantic_006",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 82
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Reach",
+        "end_frame": 123,
+        "id": "semantic_007",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 97
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Grasp",
+        "end_frame": 126,
+        "id": "semantic_008",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 123
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Carry",
+        "end_frame": 146,
+        "id": "semantic_009",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 126
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Place",
+        "end_frame": 156,
+        "id": "semantic_010",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 146
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Move",
+        "end_frame": 184,
+        "id": "semantic_011",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 156
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Reach",
+        "end_frame": 208,
+        "id": "semantic_012",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 176
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Grasp",
+        "end_frame": 211,
+        "id": "semantic_013",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 208
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Lift",
+        "end_frame": 216,
+        "id": "semantic_014",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 211
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Carry",
+        "end_frame": 240,
+        "id": "semantic_015",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 216
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Place",
+        "end_frame": 251,
+        "id": "semantic_016",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 240
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Move",
+        "end_frame": 310,
+        "id": "semantic_017",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 251
+      }
+    ],
+    "evidence": "终态检查点第1200帧判定失败，实测世界坐标顺序为蓝色方块x=-0.087m < 绿色方块x=-0.006m < 红色方块x=0.079m，排列顺序为[blue, green, red]，违反了任务要求的red_x < green_x < blue_x（即[red, green, blue]）的空间排序条件，触发FAIL.C09空间排列关系未达成。",
+    "recovery_assessment": {
+      "frames": [
+        255,
+        1200
+      ],
+      "status": "not_recovered_as_of_checkpoint"
+    }
+  },
+  {
+    "case_id": "blocks_ranking_rgb/seed_1000000697",
+    "episode": "RoboTwin/blocks_ranking_rgb/seed_1000000697",
+    "event_id": "failure_001",
+    "codes": [
+      "FAIL.C09"
+    ],
+    "process_failure": false,
+    "outcome_failure": true,
+    "start_frame": 240,
+    "end_frame": 1200,
+    "checkpoint_frame": 1200,
+    "failed_segments": [],
+    "related_segments": [
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Place",
+        "end_frame": 72,
+        "id": "semantic_004",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 59
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Place",
+        "end_frame": 160,
+        "id": "semantic_009",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 150
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Place",
+        "end_frame": 240,
+        "id": "semantic_014",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 228
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Move",
+        "end_frame": 257,
+        "id": "semantic_015",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 240
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Move",
+        "end_frame": 962,
+        "id": "semantic_016",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 878
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Adjust",
+        "end_frame": 982,
+        "id": "semantic_017",
+        "module_code": "MOD.CONTACT_MOTION",
+        "semantic_status": "single",
+        "start_frame": 962
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Move",
+        "end_frame": 1108,
+        "id": "semantic_018",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 982
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Adjust",
+        "end_frame": 1122,
+        "id": "semantic_019",
+        "module_code": "MOD.CONTACT_MOTION",
+        "semantic_status": "single",
+        "start_frame": 1108
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Move",
+        "end_frame": 1200,
+        "id": "semantic_020",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 1122
+      }
+    ],
+    "evidence": "三色方块放置完成（第240帧）后，世界坐标系x轴实测坐标为蓝方块(-0.099m)、绿方块(-0.013m)、红方块(0.071m)，呈蓝-绿-红递增排列；终态第1200帧red_x_lt_green_x和green_x_lt_blue_x判据均失败，红-绿-蓝空间排列关系未达成。",
+    "recovery_assessment": {
+      "frames": [
+        240,
+        1200
+      ],
+      "status": "not_recovered_as_of_checkpoint"
+    }
+  },
+  {
+    "case_id": "blocks_ranking_rgb/seed_1000000729",
+    "episode": "RoboTwin/blocks_ranking_rgb/seed_1000000729",
+    "event_id": "failure_001",
+    "codes": [
+      "FAIL.C09",
+      "FAIL.C10"
+    ],
+    "process_failure": false,
+    "outcome_failure": true,
+    "start_frame": 1144,
+    "end_frame": 1200,
+    "checkpoint_frame": 1200,
+    "failed_segments": [],
+    "related_segments": [
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Reach",
+        "end_frame": 1165,
+        "id": "semantic_030",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 1144
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Grasp",
+        "end_frame": 1179,
+        "id": "semantic_031",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 1165
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Hold",
+        "end_frame": 1200,
+        "id": "semantic_032",
+        "module_code": "MOD.HANDOVER_HOLD",
+        "semantic_status": "single",
+        "start_frame": 1179
+      }
+    ],
+    "evidence": "终态frame 1200原生谓词检测显示：方块在world x轴上的排列次序为green (-0.021m) < blue (0.037m) < red (0.074m)，red_x_lt_green_x判定为fail，red_green_abs_dy_lt_0_03 (0.145m > 0.03m) 判定为fail，且右爪归一化开爪指令为0.0 (<= 0.8) 判定为fail，空间排列与夹爪开合终态要求均未达成。",
+    "recovery_assessment": {
+      "frames": [
+        240,
+        1200
+      ],
+      "status": "not_recovered_as_of_checkpoint"
+    }
+  },
+  {
+    "case_id": "blocks_ranking_rgb/seed_1000000759",
+    "episode": "RoboTwin/blocks_ranking_rgb/seed_1000000759",
+    "event_id": "failure_001",
+    "codes": [
+      "FAIL.C09"
+    ],
+    "process_failure": false,
+    "outcome_failure": true,
+    "start_frame": 598,
+    "end_frame": 1200,
+    "checkpoint_frame": 1200,
+    "failed_segments": [],
+    "related_segments": [
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Place",
+        "end_frame": 668,
+        "id": "semantic_016",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 583
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Lift",
+        "end_frame": 767,
+        "id": "semantic_019",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 723
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Carry",
+        "end_frame": 1182,
+        "id": "semantic_020",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 767
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Place",
+        "end_frame": 1200,
+        "id": "semantic_021",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 1182
+      }
+    ],
+    "evidence": "终态frame 1200检查，三块的world_x坐标顺序为blue < green < red，未能满足red < green < blue的空间排列要求；且right_gripper_command_open未达标。",
+    "recovery_assessment": {
+      "frames": [
+        720,
+        1200
+      ],
+      "status": "not_recovered_as_of_checkpoint"
+    }
+  },
+  {
+    "case_id": "blocks_ranking_rgb/seed_1000000780",
+    "episode": "RoboTwin/blocks_ranking_rgb/seed_1000000780",
+    "event_id": "failure_001",
+    "codes": [
+      "FAIL.B03",
+      "FAIL.C11"
+    ],
+    "process_failure": true,
+    "outcome_failure": true,
+    "start_frame": 137,
+    "end_frame": 160,
+    "checkpoint_frame": 151,
+    "failed_segments": [
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Grasp",
+        "end_frame": 151,
+        "id": "semantic_007",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 137
+      }
+    ],
+    "related_segments": [
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Reach",
+        "end_frame": 137,
+        "id": "semantic_006",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 80
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Grasp",
+        "end_frame": 151,
+        "id": "semantic_007",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 137
+      }
+    ],
+    "evidence": "第137-151帧右臂尝试抓取绿块（block2），夹爪闭合时发生接触并推动绿块位移，但夹爪完全合拢至开度归零，未能建立有效约束；第151-160帧右臂空手抬升，抓持未达成。",
+    "recovery_assessment": {
+      "frames": [
+        151,
+        800,
+        1200
+      ],
+      "status": "not_recovered_as_of_checkpoint"
+    }
+  },
+  {
+    "case_id": "blocks_ranking_rgb/seed_1000000780",
+    "episode": "RoboTwin/blocks_ranking_rgb/seed_1000000780",
+    "event_id": "failure_002",
+    "codes": [
+      "FAIL.C09",
+      "FAIL.C10"
+    ],
+    "process_failure": false,
+    "outcome_failure": true,
+    "start_frame": 1120,
+    "end_frame": 1200,
+    "checkpoint_frame": 1200,
+    "failed_segments": [],
+    "related_segments": [
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Move",
+        "end_frame": 1200,
+        "id": "semantic_012",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 960
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Reach",
+        "end_frame": 1200,
+        "id": "semantic_013",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 1122
+      }
+    ],
+    "evidence": "在终态检查点第1200帧，三色方块世界坐标x顺序为red(-0.254) < blue(-0.107) < green(0.461)，未达成red < green < blue排列目标，且间距超限；右臂夹爪控制信号为0.0，未满足终态张开要求。",
+    "recovery_assessment": {
+      "frames": [
+        1120,
+        1200
+      ],
+      "status": "not_recovered_as_of_checkpoint"
+    }
+  },
+  {
+    "case_id": "blocks_ranking_rgb/seed_1000000941",
+    "episode": "RoboTwin/blocks_ranking_rgb/seed_1000000941",
+    "event_id": "failure_001",
+    "codes": [
+      "FAIL.B10"
+    ],
+    "process_failure": true,
+    "outcome_failure": false,
+    "start_frame": 517,
+    "end_frame": 555,
+    "checkpoint_frame": 540,
+    "failed_segments": [
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Push",
+        "end_frame": 540,
+        "id": "semantic_021",
+        "module_code": "MOD.CONTACT_MOTION",
+        "semantic_status": "single",
+        "start_frame": 517
+      }
+    ],
+    "related_segments": [
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Move",
+        "end_frame": 517,
+        "id": "semantic_020",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 454
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Push",
+        "end_frame": 540,
+        "id": "semantic_021",
+        "module_code": "MOD.CONTACT_MOTION",
+        "semantic_status": "single",
+        "start_frame": 517
+      }
+    ],
+    "evidence": "F521-F540左臂末端在接近或移动中意外碰撞碰飞蓝色方块（block3），使其从桌面工作区直接滑落跌出台面（坐标掉至z≈0.03m），破坏了蓝块的正常摆放状态。",
+    "recovery_assessment": {
+      "frames": [
+        555,
+        720,
+        1200
+      ],
+      "status": "not_recovered_as_of_checkpoint"
+    }
+  },
+  {
+    "case_id": "blocks_ranking_rgb/seed_1000000941",
+    "episode": "RoboTwin/blocks_ranking_rgb/seed_1000000941",
+    "event_id": "failure_002",
+    "codes": [
+      "FAIL.C09"
+    ],
+    "process_failure": false,
+    "outcome_failure": true,
+    "start_frame": 1185,
+    "end_frame": 1200,
+    "checkpoint_frame": 1200,
+    "failed_segments": [],
+    "related_segments": [
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Move",
+        "end_frame": 1200,
+        "id": "semantic_028",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 823
+      }
+    ],
+    "evidence": "终态检查点F1200时，三色方块未能满足从左到右红-绿-蓝的排列规则，蓝块跌落台下（x=-0.70m），排列条件失败。",
+    "recovery_assessment": {
+      "frames": [
+        1185,
+        1200
+      ],
+      "status": "not_recovered_as_of_checkpoint"
+    }
+  },
+  {
+    "case_id": "blocks_ranking_rgb/seed_1000000997",
+    "episode": "RoboTwin/blocks_ranking_rgb/seed_1000000997",
+    "event_id": "failure_001",
+    "codes": [
+      "FAIL.C09"
+    ],
+    "process_failure": false,
+    "outcome_failure": true,
+    "start_frame": 0,
+    "end_frame": 1200,
+    "checkpoint_frame": 1200,
+    "failed_segments": [],
+    "related_segments": [
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Place",
+        "end_frame": 68,
+        "id": "semantic_004",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 57
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Place",
+        "end_frame": 148,
+        "id": "semantic_008",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 140
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Place",
+        "end_frame": 256,
+        "id": "semantic_013",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 244
+      }
+    ],
+    "evidence": "任务要求沿world_x轴按红、绿、蓝递增顺序排列三色方块。各臂完成抓放后，实测终态x坐标为蓝(-0.131m) < 绿(-0.056m) < 红(0.033m)，颜色排列为蓝绿红，谓词red_x_lt_green_x与green_x_lt_blue_x均判定失败，空间排列关系未达成。",
+    "recovery_assessment": {
+      "frames": [
+        256,
+        1200
+      ],
+      "status": "not_recovered_as_of_checkpoint"
+    }
+  },
+  {
+    "case_id": "blocks_ranking_rgb/seed_1000001276",
+    "episode": "RoboTwin/blocks_ranking_rgb/seed_1000001276",
+    "event_id": "failure_001",
+    "codes": [
+      "FAIL.C09"
+    ],
+    "process_failure": false,
+    "outcome_failure": true,
+    "start_frame": 317,
+    "end_frame": 1200,
+    "checkpoint_frame": 1200,
+    "failed_segments": [],
+    "related_segments": [
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Carry",
+        "end_frame": 100,
+        "id": "semantic_004",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 77
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Place",
+        "end_frame": 110,
+        "id": "semantic_005",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 100
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Release",
+        "end_frame": 116,
+        "id": "semantic_006",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 110
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Carry",
+        "end_frame": 196,
+        "id": "semantic_009",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 173
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Place",
+        "end_frame": 203,
+        "id": "semantic_010",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 196
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Release",
+        "end_frame": 210,
+        "id": "semantic_011",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 203
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Carry",
+        "end_frame": 308,
+        "id": "semantic_016",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 281
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Place",
+        "end_frame": 317,
+        "id": "semantic_017",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 308
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Release",
+        "end_frame": 324,
+        "id": "semantic_018",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 317
+      }
+    ],
+    "evidence": "终态检查点frame 1200处，三色方块已完成放置并脱离夹爪，但世界坐标x轴方向排列顺序为蓝(x=-0.074)、绿(x=0.009)、红(x=0.081)，未满足任务要求的red_x < green_x < blue_x空间排列关系。",
+    "recovery_assessment": {
+      "frames": [
+        340,
+        1200
+      ],
+      "status": "not_recovered_as_of_checkpoint"
+    }
+  },
+  {
+    "case_id": "blocks_ranking_rgb/seed_1000001312",
+    "episode": "RoboTwin/blocks_ranking_rgb/seed_1000001312",
+    "event_id": "failure_001",
+    "codes": [
+      "FAIL.A01",
+      "FAIL.A03"
+    ],
+    "process_failure": true,
+    "outcome_failure": false,
+    "start_frame": 0,
+    "end_frame": 80,
+    "checkpoint_frame": 35,
+    "failed_segments": [
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Reach",
+        "end_frame": 27,
+        "id": "semantic_001",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 0
+      }
+    ],
+    "related_segments": [
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Reach",
+        "end_frame": 27,
+        "id": "semantic_001",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 0
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Grasp",
+        "end_frame": 35,
+        "id": "semantic_002",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 27
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Carry",
+        "end_frame": 61,
+        "id": "semantic_003",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 35
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Place",
+        "end_frame": 74,
+        "id": "semantic_004",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 61
+      }
+    ],
+    "evidence": "指令要求左臂先放置红块，实际由右臂首先接近并抓取搬运了蓝块(block3)。",
+    "recovery_assessment": {
+      "frames": [
+        35,
+        80
+      ],
+      "status": "not_recovered_as_of_checkpoint"
+    }
+  },
+  {
+    "case_id": "blocks_ranking_rgb/seed_1000001312",
+    "episode": "RoboTwin/blocks_ranking_rgb/seed_1000001312",
+    "event_id": "failure_002",
+    "codes": [
+      "FAIL.C09"
+    ],
+    "process_failure": false,
+    "outcome_failure": true,
+    "start_frame": 1040,
+    "end_frame": 1200,
+    "checkpoint_frame": 1200,
+    "failed_segments": [],
+    "related_segments": [
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Place",
+        "end_frame": 1040,
+        "id": "semantic_025",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 1028
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.ReturnToHome",
+        "end_frame": 1200,
+        "id": "semantic_026",
+        "module_code": "MOD.CONTROL_RECOVERY",
+        "semantic_status": "single",
+        "start_frame": 1040
+      }
+    ],
+    "evidence": "终态检查点F1200处，方块在world_x轴的顺序为绿、蓝、红，未能达成红<绿<蓝的空间排列关系，且red_green_abs_dy超限。",
+    "recovery_assessment": {
+      "frames": [
+        1040,
+        1200
+      ],
+      "status": "not_recovered_as_of_checkpoint"
+    }
+  },
+  {
+    "case_id": "blocks_ranking_rgb/seed_1000001512",
+    "episode": "RoboTwin/blocks_ranking_rgb/seed_1000001512",
+    "event_id": "failure_001",
+    "codes": [
+      "FAIL.C09"
+    ],
+    "process_failure": false,
+    "outcome_failure": true,
+    "start_frame": 57,
+    "end_frame": 1200,
+    "checkpoint_frame": 1200,
+    "failed_segments": [],
+    "related_segments": [
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Place",
+        "end_frame": 72,
+        "id": "semantic_005",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 57
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Place",
+        "end_frame": 177,
+        "id": "semantic_011",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 161
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Place",
+        "end_frame": 254,
+        "id": "semantic_015",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 238
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Move",
+        "end_frame": 275,
+        "id": "semantic_016",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 254
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Reach",
+        "end_frame": 1005,
+        "id": "semantic_017",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 980
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Adjust",
+        "end_frame": 1032,
+        "id": "semantic_018",
+        "module_code": "MOD.CONTACT_MOTION",
+        "semantic_status": "single",
+        "start_frame": 1005
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Move",
+        "end_frame": 1105,
+        "id": "semantic_019",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 1032
+      }
+    ],
+    "evidence": "在结果检查点F1200，三色方块在世界坐标系x轴上的位置分别为：蓝色方块(block3) x=-0.1007m、绿色方块(block2) x=-0.0138m、红色方块(block1) x=0.0625m，实际排列次序为蓝-绿-红，违反了任务要求的红-绿-蓝递增顺序，red_x_lt_green_x和green_x_lt_blue_x均未满足。",
+    "recovery_assessment": {
+      "frames": [
+        262,
+        1024,
+        1200
+      ],
+      "status": "not_recovered_as_of_checkpoint"
+    }
+  },
+  {
+    "case_id": "blocks_ranking_rgb/seed_1000001596",
+    "episode": "RoboTwin/blocks_ranking_rgb/seed_1000001596",
+    "event_id": "failure_001",
+    "codes": [
+      "FAIL.B03",
+      "FAIL.C11"
+    ],
+    "process_failure": true,
+    "outcome_failure": true,
+    "start_frame": 215,
+    "end_frame": 240,
+    "checkpoint_frame": 240,
+    "failed_segments": [
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Grasp",
+        "end_frame": 227,
+        "id": "semantic_016",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 215
+      }
+    ],
+    "related_segments": [
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Reach",
+        "end_frame": 215,
+        "id": "semantic_015",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 193
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Grasp",
+        "end_frame": 227,
+        "id": "semantic_016",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 215
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Lift",
+        "end_frame": 239,
+        "id": "semantic_017",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 227
+      }
+    ],
+    "evidence": "右臂夹爪在F215-F222闭合尝试抓取红块，但闭合后指关节完全合拢至0，红块被碰挤后仍停留在桌面上（z=0.740m），未建立有效夹持，右臂空手向上抬升。",
+    "recovery_assessment": {
+      "frames": [
+        240,
+        320
+      ],
+      "status": "not_recovered_as_of_checkpoint"
+    }
+  },
+  {
+    "case_id": "blocks_ranking_rgb/seed_1000001596",
+    "episode": "RoboTwin/blocks_ranking_rgb/seed_1000001596",
+    "event_id": "failure_002",
+    "codes": [
+      "FAIL.B10"
+    ],
+    "process_failure": true,
+    "outcome_failure": false,
+    "start_frame": 357,
+    "end_frame": 400,
+    "checkpoint_frame": 400,
+    "failed_segments": [],
+    "related_segments": [
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Move",
+        "end_frame": 445,
+        "id": "semantic_018",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 239
+      }
+    ],
+    "evidence": "右臂空手向下平移运动期间，闭合夹爪于F387-F390严重撞击停留在桌面上的红块，导致红块剧烈位移并在F400跌落至桌下（z=0.025m）。",
+    "recovery_assessment": {
+      "frames": [
+        400,
+        1200
+      ],
+      "status": "not_recovered_as_of_checkpoint"
+    }
+  },
+  {
+    "case_id": "blocks_ranking_rgb/seed_1000001596",
+    "episode": "RoboTwin/blocks_ranking_rgb/seed_1000001596",
+    "event_id": "failure_003",
+    "codes": [
+      "FAIL.C09"
+    ],
+    "process_failure": false,
+    "outcome_failure": true,
+    "start_frame": 1200,
+    "end_frame": 1200,
+    "checkpoint_frame": 1200,
+    "failed_segments": [],
+    "related_segments": [],
+    "evidence": "在终态检查点F1200，红块处于桌面下方，绿块与蓝块在桌面呈反序排列，任务要求的red_x < green_x < blue_x空间排列及相对间距等判定条件未达成。",
+    "recovery_assessment": {
+      "frames": [
+        1120,
+        1200
+      ],
+      "status": "not_recovered_as_of_checkpoint"
+    }
+  }
+]

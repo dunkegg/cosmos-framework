@@ -1,0 +1,8 @@
+RoboTwin/blocks_ranking_rgb/seed_1000001245
+RoboTwin/blocks_ranking_rgb/seed_1000000046
+RoboTwin/blocks_ranking_rgb/seed_1000000539
+RoboTwin/blocks_ranking_rgb/seed_1000000278
+RoboTwin/blocks_ranking_rgb/seed_1000000021
+RoboTwin/blocks_ranking_rgb/seed_1000000388
+RoboTwin/blocks_ranking_rgb/seed_1000001224
+RoboTwin/blocks_ranking_rgb/seed_1000001208

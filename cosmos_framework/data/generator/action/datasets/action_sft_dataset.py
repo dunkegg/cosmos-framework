@@ -429,3 +429,75 @@ def get_action_r2r_lerobot_sft_dataset(
         return ActionIterableShuffleDataset(sft, seed=episode_shuffle_seed)
 
     return sft
+
+def get_action_robofailatlas_sft_dataset(
+    *,
+    root: str,
+    tasks: list[str] | tuple[str, ...] = ("blocks_ranking_rgb",),
+    episode_list_path: str | None = None,
+    fps: float = 17.0,
+    chunk_length: int = 16,
+    sample_stride: int = 8,
+    camera: str = "cam_head",
+    mode: str = "forward_dynamics",
+    viewpoint: str = "ego_view",
+    resolution: str | int = "480",
+    max_action_dim: int = 64,
+    max_joint_abs: float | None = 6.283185307,
+    max_episodes: int | None = None,
+    use_success_only: bool = False,
+    action_offset: int = 0,
+    tokenizer_config: dict | None = None,
+    cfg_dropout_rate: float = 0.1,
+    append_viewpoint_info: bool = True,
+    append_duration_fps_timestamps: bool = True,
+    append_resolution_info: bool = True,
+    format_prompt_as_json: bool = True,
+    iterable_shuffle: bool = False,
+    episode_shuffle_seed: int = 42,
+) -> Dataset:
+
+    from cosmos_framework.data.generator.action.datasets.robofailatlas_dataset import (
+        RoboFailAtlasDataset,
+    )
+
+    dataset = RoboFailAtlasDataset(
+        root=root,
+        tasks=tasks,
+        episode_list_path=episode_list_path,
+        fps=fps,
+        chunk_length=chunk_length,
+        sample_stride=sample_stride,
+        camera=camera,
+        mode=mode,
+        viewpoint=viewpoint,
+        max_joint_abs=max_joint_abs,
+        max_episodes=max_episodes,
+        use_success_only=use_success_only,
+        action_offset=action_offset,
+    )
+
+    transform = ActionTransformPipeline(
+        tokenizer_config=tokenizer_config,
+        cfg_dropout_rate=cfg_dropout_rate,
+        max_action_dim=max_action_dim,
+        append_viewpoint_info=append_viewpoint_info,
+        append_duration_fps_timestamps=append_duration_fps_timestamps,
+        append_resolution_info=append_resolution_info,
+        append_idle_frames=False,
+        format_prompt_as_json=format_prompt_as_json,
+    )
+
+    sft = ActionSFTDataset(
+        dataset,
+        transform,
+        resolution,
+    )
+
+    if iterable_shuffle:
+        return ActionIterableShuffleDataset(
+            sft,
+            seed=episode_shuffle_seed,
+        )
+
+    return sft

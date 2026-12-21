@@ -1,0 +1,415 @@
+{
+  "case_id": "blocks_ranking_rgb/seed_1000001104",
+  "task": "blocks_ranking_rgb",
+  "split": "test",
+  "outcome": "failure",
+  "source_fingerprint": "d279150842a6c2deafa4ad7453bedb8e79c64ea11271cdd76a69827a885183e5",
+  "status": "ready",
+  "a_terminal": 1.0,
+  "a_points_count": 16,
+  "t_terminal": 0,
+  "scoring_status": "candidate",
+  "archive_episode_directory": "RoboTwin/blocks_ranking_rgb/seed_1000001104",
+  "instruction": "Using the right arm, the left arm, and the right arm, arrange red block, green block, and blue block sequentially from left to right in a single row.",
+  "proposed_annotation": {
+    "case_id": "blocks_ranking_rgb/seed_1000001104",
+    "context": {
+      "arm_mode_code": "context.dual",
+      "coordination_codes": [],
+      "task_goal": "Using the right arm, the left arm, and the right arm, arrange red block, green block, and blue block sequentially from left to right in a single row."
+    },
+    "edges": [],
+    "events": [
+      {
+        "checkpoint_frame": 1200,
+        "edge_id": null,
+        "end_frame": 1200,
+        "evidence": "在任务终态检查点frame 1200处，判定谓词red_x_lt_green_x和green_x_lt_blue_x均为fail。实测世界坐标显示block3（蓝）x=-0.120m，block2（绿）x=0.032m，block1（红）x=0.076m，实际排列次序为蓝-绿-红，与任务规定的世界坐标x递增次序红-绿-蓝相反；且绿蓝间距0.152m超出允许上限0.13m。",
+        "failed_segment_ids": [],
+        "id": "failure_001",
+        "labels": [
+          {
+            "code": "FAIL.C09",
+            "status": "candidate"
+          }
+        ],
+        "recovery_assessment": {
+          "frames": [
+            256,
+            419,
+            1120,
+            1200
+          ],
+          "status": "not_recovered_as_of_checkpoint"
+        },
+        "segment_ids": [
+          "semantic_003",
+          "semantic_004",
+          "semantic_009",
+          "semantic_010",
+          "semantic_015",
+          "semantic_016",
+          "semantic_020"
+        ],
+        "start_frame": 0
+      }
+    ],
+    "notes": "事件1未匹配过程失败类型（A/B/D/E类）：三色方块的抓取、搬运与释放动作在物理交互上均正常完成，未出现目标接触未建立（B01）、抓持丢失（B04）、卡阻（B06）或承接姿态不匹配（B08）等过程异常。失败直接源于终态检查点处三色方块在世界坐标x轴上的空间排列次序不满足红<绿<蓝要求，故仅判定失败结果FAIL.C09（空间排列关系未达成）。",
+    "segments": [
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Reach",
+        "end_frame": 27,
+        "id": "semantic_001",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 0
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Grasp",
+        "end_frame": 34,
+        "id": "semantic_002",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 27
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Carry",
+        "end_frame": 68,
+        "id": "semantic_003",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 34
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Place",
+        "end_frame": 75,
+        "id": "semantic_004",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 68
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Reach",
+        "end_frame": 125,
+        "id": "semantic_005",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 73
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Release",
+        "end_frame": 80,
+        "id": "semantic_006",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 75
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Move",
+        "end_frame": 115,
+        "id": "semantic_007",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 80
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Grasp",
+        "end_frame": 136,
+        "id": "semantic_008",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 125
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Carry",
+        "end_frame": 160,
+        "id": "semantic_009",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 136
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Place",
+        "end_frame": 169,
+        "id": "semantic_010",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 160
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Release",
+        "end_frame": 176,
+        "id": "semantic_011",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 169
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Move",
+        "end_frame": 198,
+        "id": "semantic_012",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 176
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Reach",
+        "end_frame": 209,
+        "id": "semantic_013",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 190
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Grasp",
+        "end_frame": 219,
+        "id": "semantic_014",
+        "module_code": "MOD.ACQUIRE",
+        "semantic_status": "single",
+        "start_frame": 209
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Carry",
+        "end_frame": 240,
+        "id": "semantic_015",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 219
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Place",
+        "end_frame": 248,
+        "id": "semantic_016",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 240
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Release",
+        "end_frame": 256,
+        "id": "semantic_017",
+        "module_code": "MOD.RELEASE",
+        "semantic_status": "single",
+        "start_frame": 248
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Move",
+        "end_frame": 269,
+        "id": "semantic_018",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 256
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Move",
+        "end_frame": 379,
+        "id": "semantic_019",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 289
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Adjust",
+        "end_frame": 418,
+        "id": "semantic_020",
+        "module_code": "MOD.CONTACT_MOTION",
+        "semantic_status": "single",
+        "start_frame": 379
+      },
+      {
+        "arm": "right",
+        "atom_code": "ATOM.Move",
+        "end_frame": 457,
+        "id": "semantic_021",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 418
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Move",
+        "end_frame": 568,
+        "id": "semantic_022",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 434
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Move",
+        "end_frame": 786,
+        "id": "semantic_023",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 667
+      },
+      {
+        "arm": "left",
+        "atom_code": "ATOM.Move",
+        "end_frame": 1177,
+        "id": "semantic_024",
+        "module_code": "MOD.TRANSPORT",
+        "semantic_status": "single",
+        "start_frame": 1010
+      }
+    ],
+    "status": "draft",
+    "taxonomy_revision": 22
+  },
+  "action_progress_points": [
+    {
+      "frame": 0,
+      "lower_bound": 0.0,
+      "status": "candidate",
+      "upper_bound": 0.0,
+      "value": 0.0
+    },
+    {
+      "frame": 80,
+      "lower_bound": 0.3333333333,
+      "status": "candidate",
+      "upper_bound": 0.3333333333,
+      "value": 0.3333333333
+    },
+    {
+      "frame": 160,
+      "lower_bound": 0.5555555556,
+      "status": "candidate",
+      "upper_bound": 0.5555555556,
+      "value": 0.5555555556
+    },
+    {
+      "frame": 240,
+      "lower_bound": 0.8888888889,
+      "status": "candidate",
+      "upper_bound": 0.8888888889,
+      "value": 0.8888888889
+    },
+    {
+      "frame": 320,
+      "lower_bound": 1.0,
+      "status": "candidate",
+      "upper_bound": 1.0,
+      "value": 1.0
+    },
+    {
+      "frame": 400,
+      "lower_bound": 1.0,
+      "status": "candidate",
+      "upper_bound": 1.0,
+      "value": 1.0
+    },
+    {
+      "frame": 480,
+      "lower_bound": 1.0,
+      "status": "candidate",
+      "upper_bound": 1.0,
+      "value": 1.0
+    },
+    {
+      "frame": 560,
+      "lower_bound": 1.0,
+      "status": "candidate",
+      "upper_bound": 1.0,
+      "value": 1.0
+    },
+    {
+      "frame": 640,
+      "lower_bound": 1.0,
+      "status": "candidate",
+      "upper_bound": 1.0,
+      "value": 1.0
+    },
+    {
+      "frame": 720,
+      "lower_bound": 1.0,
+      "status": "candidate",
+      "upper_bound": 1.0,
+      "value": 1.0
+    },
+    {
+      "frame": 800,
+      "lower_bound": 1.0,
+      "status": "candidate",
+      "upper_bound": 1.0,
+      "value": 1.0
+    },
+    {
+      "frame": 880,
+      "lower_bound": 1.0,
+      "status": "candidate",
+      "upper_bound": 1.0,
+      "value": 1.0
+    },
+    {
+      "frame": 960,
+      "lower_bound": 1.0,
+      "status": "candidate",
+      "upper_bound": 1.0,
+      "value": 1.0
+    },
+    {
+      "frame": 1040,
+      "lower_bound": 1.0,
+      "status": "candidate",
+      "upper_bound": 1.0,
+      "value": 1.0
+    },
+    {
+      "frame": 1120,
+      "lower_bound": 1.0,
+      "status": "candidate",
+      "upper_bound": 1.0,
+      "value": 1.0
+    },
+    {
+      "frame": 1200,
+      "lower_bound": 1.0,
+      "status": "candidate",
+      "upper_bound": 1.0,
+      "value": 1.0
+    }
+  ],
+  "scoring_summary": {
+    "action": {
+      "plan_revision": 3,
+      "plan_sha256": "7f0b07b07632844f6536b0fcea0d79f0380503ba7558ec8fb0a770526c746051",
+      "status": "candidate",
+      "template_review_required": true,
+      "template_technical_review_status": "source_reviewed",
+      "terminal_verified": true,
+      "value": 1.0
+    },
+    "event": {
+      "status": "not_assessed",
+      "value": null
+    },
+    "task": {
+      "scope": "terminal",
+      "source": "platform_outcome",
+      "status": "environment_record",
+      "value": 0
+    },
+    "version": "rm-action-task-scoring-v2-20261023"
+  }
+}

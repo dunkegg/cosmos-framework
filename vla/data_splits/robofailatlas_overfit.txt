@@ -1,0 +1,16 @@
+RoboTwin/blocks_ranking_rgb/seed_1000001245
+RoboTwin/blocks_ranking_rgb/seed_1000000046
+RoboTwin/blocks_ranking_rgb/seed_1000000539
+RoboTwin/blocks_ranking_rgb/seed_1000000278
+RoboTwin/blocks_ranking_rgb/seed_1000000021
+RoboTwin/blocks_ranking_rgb/seed_1000000388
+RoboTwin/blocks_ranking_rgb/seed_1000001224
+RoboTwin/blocks_ranking_rgb/seed_1000001208
+RoboTwin/blocks_ranking_rgb/seed_1000000219
+RoboTwin/blocks_ranking_rgb/seed_1000000237
+RoboTwin/blocks_ranking_rgb/seed_1000000684
+RoboTwin/blocks_ranking_rgb/seed_1000000019
+RoboTwin/blocks_ranking_rgb/seed_1000000909
+RoboTwin/blocks_ranking_rgb/seed_1000000144
+RoboTwin/blocks_ranking_rgb/seed_1000000912
+RoboTwin/blocks_ranking_rgb/seed_1000001116

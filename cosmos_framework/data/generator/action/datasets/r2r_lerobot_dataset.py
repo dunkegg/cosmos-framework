@@ -18,7 +18,7 @@ from cosmos_framework.data.generator.action.datasets.cosmos3_action_lerobot impo
     Rot,
     build_action_spec,
 )
-from cosmos_framework.data.generator.action.pose_utils import (
+from cosmos_framework.data.generator.action.utils.pose_utils import (
     build_abs_pose_from_components,
     pose_abs_to_rel,
 )

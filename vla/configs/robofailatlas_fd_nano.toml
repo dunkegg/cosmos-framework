@@ -1,0 +1,97 @@
+[job]
+task = "vfm"
+experiment = "action_fd_robofailatlas_posttrain"
+project = "cosmos3_robofailatlas"
+group = "forward_dynamics"
+name = "robofailatlas_fd_nano"
+wandb_mode = "disabled"
+upload_reproducible_setup = false
+
+
+[model]
+precision = "bfloat16"
+max_num_tokens_after_packing = 74000
+lora_enabled = false
+
+
+[model.parallelism]
+data_parallel_shard_degree = 8
+data_parallel_replicate_degree = 1
+context_parallel_shard_degree = 1
+cfg_parallel_shard_degree = 1
+
+
+[model.compile]
+enabled = false
+
+
+[model.activation_checkpointing]
+mode = "selective"
+
+
+[model.ema]
+enabled = true
+
+
+[model.tokenizer]
+vae_path = "${oc.env:WAN_VAE_PATH}"
+
+
+[optimizer]
+lr = 1e-5
+betas = [0.9, 0.99]
+eps = 1e-8
+fused = true
+weight_decay = 0.05
+
+keys_to_select = [
+    "moe_gen",
+    "time_embedder",
+    "vae2llm",
+    "llm2vae",
+    "action2llm",
+    "llm2action",
+    "action_modality_embed",
+]
+
+
+[optimizer.lr_multipliers]
+action2llm = 5.0
+llm2action = 5.0
+action_modality_embed = 5.0
+
+
+[scheduler]
+cycle_lengths = [10000]
+f_max = [1.0]
+f_min = [0.1]
+f_start = [0.1]
+warm_up_steps = [500]
+verbosity_interval = 100
+
+
+[trainer]
+distributed_parallelism = "fsdp"
+grad_accum_iter = 4
+logging_iter = 10
+max_iter = 20000
+run_validation = false
+run_validation_on_start = false
+
+
+[trainer.callbacks.compile_tokenizer]
+enabled = false
+
+
+[trainer.callbacks.grad_clip]
+clip_norm = 1.0
+force_finite = true
+
+
+[checkpoint]
+load_path = "${oc.env:COSMOS_DCP_PATH}"
+keys_to_skip_loading = ["net_ema."]
+dcp_async_mode_enabled = false
+
+[dataloader_train]
+max_samples_per_batch = 1
