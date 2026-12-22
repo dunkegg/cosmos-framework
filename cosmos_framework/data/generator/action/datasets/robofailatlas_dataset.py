@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import os
+from collections import defaultdict
 import io
 import json
 from pathlib import Path
@@ -36,6 +38,7 @@ class RoboFailAtlasDataset(Dataset):
         max_episodes: int | None = None,
         use_success_only: bool = False,
         action_offset: int = 0,
+        interaction_windows_path: str | None = None,
     ):
         super().__init__()
 
@@ -74,6 +77,102 @@ class RoboFailAtlasDataset(Dataset):
                 for line in Path(episode_list_path).read_text().splitlines()
                 if line.strip()
             }
+
+        # ============================================================
+        # Interaction-aware sampling
+        # ============================================================
+
+        interaction_windows_path = (
+            interaction_windows_path
+            or os.environ.get("INTERACTION_WINDOWS_PATH")
+        )
+
+        interaction_windows = None
+
+        if interaction_windows_path:
+
+            if chunk_length != 16:
+                raise ValueError(
+                    "Interaction manifest requires chunk_length=16"
+                )
+
+            if action_offset != 0:
+                raise ValueError(
+                    "Interaction manifest requires action_offset=0"
+                )
+
+            if camera != "cam_head":
+                raise ValueError(
+                    "Interaction manifest requires camera=cam_head"
+                )
+
+            if sample_stride != 8:
+                raise ValueError(
+                    "Interaction manifest requires sample_stride=8"
+                )
+
+            if allowed_episodes is None:
+                raise ValueError(
+                    "episode_list_path is required for interaction sampling"
+                )
+
+            interaction_windows = defaultdict(set)
+
+            manifest_path = Path(interaction_windows_path)
+
+            with manifest_path.open("r") as f:
+
+                for line in f:
+
+                    if not line.strip():
+                        continue
+
+                    record = json.loads(line)
+
+                    episode_key = record["episode"]
+
+                    # Only use episodes belonging to the current split
+                    if episode_key not in allowed_episodes:
+                        continue
+
+                    start = int(record["start_frame"])
+                    end = int(record["end_frame"])
+
+                    if start < 0 or end - start != chunk_length:
+                        raise ValueError(
+                            f"Invalid interaction window: {record}"
+                        )
+
+                    interaction_windows[episode_key].add(start)
+
+            interaction_windows = {
+                key: sorted(starts)
+                for key, starts in interaction_windows.items()
+            }
+
+            missing = allowed_episodes - set(interaction_windows)
+
+            if missing:
+                raise RuntimeError(
+                    f"{len(missing)} episodes missing from "
+                    f"interaction manifest: {sorted(missing)[:5]}"
+                )
+
+            print(
+                "[RoboFailAtlas] Interaction-aware sampling enabled: "
+                f"episodes={len(interaction_windows)}, "
+                f"windows={sum(map(len, interaction_windows.values()))}"
+            )
+
+        else:
+
+            print(
+                "[RoboFailAtlas] Uniform sampling enabled: "
+                f"stride={sample_stride}"
+            )
+
+
+
 
         for task in tasks:
 
@@ -174,16 +273,34 @@ class RoboFailAtlasDataset(Dataset):
 
                 valid_starts = []
 
-                for start in range(
-                    0,
-                    max_start + 1,
-                    sample_stride,
-                ):
+                if interaction_windows is not None:
+
+                    candidate_starts = interaction_windows.get(
+                        episode_key, []
+                    )
+
+                else:
+
+                    candidate_starts = range(
+                        0,
+                        max_start + 1,
+                        sample_stride,
+                    )
+
+                for start in candidate_starts:
+
+                    # Check video/action boundaries
+                    if start < 0 or start > max_start:
+
+                        self._excluded_windows += 1
+                        continue
 
                     action_start = start + action_offset
                     action_end = action_start + chunk_length
 
+                    # Keep original action validity checks
                     if bad_frames[action_start:action_end].any():
+
                         self._excluded_windows += 1
                         continue
 

@@ -130,11 +130,12 @@ def main():
     out = a.output_dir or a.root/'comparison'/a.split
     out.mkdir(parents=True,exist_ok=True)
     bs, ms = samples(bdir), samples(mdir)
-    names = sorted(set(bs)&set(ms))
+    
     # Only compare real-action samples
     bs = {k: v for k, v in bs.items() if k.endswith("_real")}
     ms = {k: v for k, v in ms.items() if k.endswith("_real")}
-
+    names = sorted(set(bs)&set(ms))
+    
     if set(bs) != set(ms):
         raise ValueError(
             f'Sample sets differ: '
@@ -144,7 +145,7 @@ def main():
 
     if not bs:
         raise ValueError("No real-action samples found")
-        
+
     if not names:
         raise ValueError('No matching samples')
     lp = None
